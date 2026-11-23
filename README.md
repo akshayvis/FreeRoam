@@ -1,8 +1,10 @@
 # Map Modes
 
-Map Modes lets you give the same San Francisco map three different looks and levels of detail, with full place names one tap away.
+Map Modes lets you restyle a real city and choose which details stand out, with full place names one tap away.
 
-I chose this because a map can tell you too much at once. Quiet turns places such as hospitals into recognizable icons. Night Drive, inspired by GTA 6, emphasizes the street grid with luminous arterials. Field Guide, inspired by Red Dead Redemption, uses ink colors and dashed paths to bring parks and trails forward. All three use original cartography and keep the current map view when you switch.
+I chose this because a map can tell you too much at once. Quiet turns essentials such as hospitals into recognizable icons. Night Drive keeps the neon street grid. Coastal takes its cues from the supplied GTA 6 reference, with blue water, muted greens, pale roads, and sparse labels. Field Guide emphasizes parks and dashed trails, Lo-fi uses soft colors and highlights cafés and libraries, and Paper uses fine ink lines and a grain texture. The cartography is original and switching styles keeps the current map view.
+
+Choose San Francisco, New York City, or Bentonville from the city picker. A city switch starts at the new city's center and keeps the selected style. The URL can link straight to [New York City](https://map-modes-sf.beamingchasm.chatgpt.site/?city=nyc) or [Bentonville](https://map-modes-sf.beamingchasm.chatgpt.site/?city=bentonville).
 
 ## Run locally
 
@@ -12,7 +14,7 @@ The app is static, with MapLibre GL JS 5.24.0 and its glyphs bundled. Serve `dis
 python3 -m http.server 8726 --directory dist
 ```
 
-Open http://localhost:8726/. Try the two game-inspired styles at the same zoom, then switch to Quiet and click a hospital icon. You can also search a place by name or type, then press Enter to open the first match.
+Open http://localhost:8726/. Try changing styles at the same zoom, then change cities and search for a landmark. In Quiet, click a hospital icon to reveal the name.
 
 ## Reproduce the data
 
@@ -22,13 +24,13 @@ python3 -m venv .venv
 .venv/bin/python scripts/extract.py
 ```
 
-The extractor queries the Overture STAC file index for the pinned `2026-11-18.0` release, reads intersecting GeoParquet files from public S3, clips to a padded San Francisco extent, and writes six gzipped GeoJSON collections under `dist/data/`. Pass `--layer NAME` to rebuild an individual layer. It needs network access for the data and DuckDB extensions.
+The extractor queries the Overture STAC file index for the pinned `2026-11-18.0` release, reads intersecting GeoParquet files from public S3, and writes gzipped GeoJSON under `dist/data/`. The [region configuration](dist/data/regions.json) defines the extraction bounds and opening map views. Pass `--region nyc` or `--layer roads` to narrow the extraction. Both flags can be repeated. Extraction requires network access for the public data and DuckDB extensions.
 
-Road classes determine road emphasis, divisions supply neighborhood names, land and water define the basemap, and place taxonomy controls which icons appear. See the [map data page](dist/data/about.html) for the theme licenses and notices.
+Road classes determine road emphasis, divisions supply neighborhood names, and place taxonomy controls the icons. Coastal adds developed land-use areas and Overture bathymetry where it is available. The [map data page](dist/data/about.html) has downloads and attributions.
 
 ## Trade-offs and cuts
 
-- **San Francisco pilot.** The data is bundled in roughly 1.6 MB of compressed GeoJSON, so the app works on a static host without an API key or server. A larger rollout would need vector tiles or regional on-demand loading.
-- **Shared sources and three layer configurations.** Switching restyles the current geometry in place. The three styles use different label density, place categories, road weights, and path prominence. Search covers the same curated set across styles.
-- **Curated places.** The initial categories include hospitals, libraries, transit, cafés, landmarks, viewpoints, and playgrounds. Overture records are a release snapshot and can have gaps or duplicate listings. The extraction filters out records marked closed and uses an existence-confidence floor.
-- **2D cartography.** Game inspiration is expressed through original palettes, symbols, and hierarchy. The first version focuses on exploration, with address search, routing, 3D terrain, and live updates outside the scope.
+- **Three regional snapshots.** The app downloads the selected city's files on demand, with no server or key. New York covers all five boroughs and the nearby area within its bounding box. It has the largest download, even after filtering some short unnamed footways and tiny unnamed polygons. Further expansion would benefit from vector tiles and viewport-based loading.
+- **Shared sources and six styles.** Style switches restyle the loaded data in place. City switches change the underlying features, visible map extent, and search index.
+- **Curated places.** Search covers selected hospitals, libraries, transit, cafés, landmarks, viewpoints, and playgrounds. Source coverage varies by city and can contain duplicate records. The extract excludes records marked closed and applies a minimum existence confidence.
+- **2D exploration.** Terrain elevation, routing, address search, and live updates are outside the current scope. Coastal shows real depth polygons where Overture supplies them. Inland Bentonville uses the same palette with its available water polygons.

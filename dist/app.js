@@ -1,16 +1,15 @@
 import {arteries, categories, highways, layers, makeIcon, minorStreets, styles, trails} from './styles.js';
 
-const region = [[-122.555, 37.684], [-122.320, 37.861]];
-const center = [-122.447, 37.783];
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
 const results = byId('search-results');
 const status = byId('map-status');
 const mapArea = document.querySelector('.map-area');
-const startZoom = () => mapArea.clientWidth < 590 ? 11.75 : 12.35;
+const city = byId('city');
+const startZoom = (region) => region.zoom[mapArea.clientWidth < 590 ? 0 : 1];
 const picker = document.querySelector('.style-picker');
 const pointLayers = ['places-essential', 'places-discovery'];
-const sourceNames = ['land', 'water', 'parks', 'roads', 'neighborhoods', 'places'];
+const sourceNames = ['land', 'water', 'urban', 'roads', 'parks', 'neighborhoods', 'places', 'depth'];
 
 let map;
 let popup;
@@ -18,9 +17,14 @@ let places = [];
 let mode = 'quiet';
 let searchMatches = [];
 let ready = false;
+let regions;
+let activeRegion;
+let pendingRegion;
+let loadingRegion = false;
 
-async function loadData(layer) {
-  const response = await fetch(new URL(`data/${layer}.geojson.gz`, document.baseURI));
+async function loadData(region, layer, signal) {
+  const folder = region === 'sf' ? '' : `${region}/`;
+  const response = await fetch(new URL(`data/${folder}${layer}.geojson.gz`, document.baseURI), {signal});
   if (!response.ok) throw new Error(`Map layer ${layer} returned ${response.status}`);
   const bytes = await response.arrayBuffer();
   const signature = new Uint8Array(bytes, 0, 2);
@@ -31,14 +35,133 @@ async function loadData(layer) {
   return new Response(stream).json();
 }
 
+async function loadRegion(region, signal) {
+  const data = {};
+  for (let i = 0; i < sourceNames.length; i += 4) {
+    const batch = sourceNames.slice(i, i + 4);
+    await Promise.all(batch.map(async (id) => { data[id] = await loadData(region, id, signal); }));
+  }
+  return data;
+}
+
+function updatePlaceIndex(data) {
+  places = data.places.features.map((feature) => ({
+    ...feature,
+    searchName: normalize(feature.properties.name),
+    searchCategory: normalize(categories[feature.properties.kind]),
+  }));
+}
+
+function describeRegion(region) {
+  const {name} = regions[region];
+  city.value = region;
+  document.title = `Map Modes · ${name}`;
+  mapArea.setAttribute('aria-label', `Interactive map of ${name}`);
+}
+
+async function switchRegion(next) {
+  pendingRegion?.abort();
+  if (next === activeRegion) {
+    pendingRegion = undefined;
+    loadingRegion = false;
+    status.hidden = true;
+    search.disabled = false;
+    return;
+  }
+
+  const request = new AbortController();
+  pendingRegion = request;
+  loadingRegion = true;
+  search.disabled = true;
+  status.textContent = `Loading ${regions[next].name}…`;
+  status.hidden = false;
+  results.hidden = true;
+
+  try {
+    const data = await loadRegion(next, request.signal);
+    if (request.signal.aborted) return;
+    const region = regions[next];
+    popup?.remove();
+    search.value = '';
+    updatePlaceIndex(data);
+    for (const id of sourceNames) map.getSource(id).setData(data[id]);
+    map.setMaxBounds(null);
+    map.jumpTo({center: region.center, zoom: startZoom(region)});
+    map.setMaxBounds(region.bounds);
+    activeRegion = next;
+    describeRegion(next);
+    const url = new URL(location.href);
+    if (next === 'sf') url.searchParams.delete('city');
+    else url.searchParams.set('city', next);
+    history.replaceState(null, '', url);
+    status.hidden = true;
+    requestAnimationFrame(() => {
+      if (activeRegion === next) drawPreviews(data, region.preview);
+    });
+  } catch (error) {
+    if (request.signal.aborted) return;
+    city.value = activeRegion;
+    status.textContent = 'This city couldn’t load. Select it again to retry.';
+    console.error(error);
+  } finally {
+    if (!request.signal.aborted) {
+      pendingRegion = undefined;
+      loadingRegion = false;
+      search.disabled = false;
+    }
+  }
+}
+
+function buildStylePicker() {
+  for (const [key, style] of Object.entries(styles)) {
+    const option = document.createElement('label');
+    option.className = 'style-option';
+    const control = document.createElement('input');
+    control.type = 'radio';
+    control.name = 'style';
+    control.value = key;
+    control.checked = key === mode;
+    const preview = document.createElement('canvas');
+    preview.width = 180;
+    preview.height = 110;
+    preview.dataset.preview = key;
+    preview.setAttribute('aria-hidden', 'true');
+    const copy = document.createElement('span');
+    copy.className = 'style-copy';
+    const name = document.createElement('strong');
+    name.textContent = style.label;
+    const caption = document.createElement('small');
+    caption.textContent = style.caption;
+    copy.append(name, caption);
+    const check = document.createElement('span');
+    check.className = 'check';
+    check.setAttribute('aria-hidden', 'true');
+    option.append(control, preview, copy, check);
+    picker.append(option);
+  }
+}
+
+function addPaperGrain() {
+  const texture = document.createElement('canvas');
+  texture.width = texture.height = 112;
+  const ctx = texture.getContext('2d');
+  const grain = ctx.createImageData(texture.width, texture.height);
+  for (let i = 0; i < grain.data.length; i += 4) {
+    const tone = Math.floor(Math.random() * 256);
+    grain.data.set([tone, tone, tone, tone < 115 ? 120 : 25], i);
+  }
+  ctx.putImageData(grain, 0, 0);
+  mapArea.style.setProperty('--map-grain', `url(${texture.toDataURL()})`);
+}
+
 function setMode(next) {
   mode = next;
   const s = styles[mode];
   mapArea.dataset.style = mode;
   byId('mode-label').textContent = `${s.label} map`;
-  const entries = mode === 'field'
+  const entries = ['field', 'paper'].includes(mode)
     ? [['Parks and open space', s.park, true], ['Paths', s.trail]]
-    : [['Main roads', mode === 'night' ? s.highway : s.casing], ['Parks', s.park, true]];
+    : [['Main roads', ['night', 'coastal', 'lofi'].includes(mode) ? s.highway : s.casing], ['Parks', s.park, true]];
 
   byId('map-legend').replaceChildren(...entries.map(([name, color, area]) => {
     const item = document.createElement('span');
@@ -123,11 +246,29 @@ function updateSearch() {
   results.hidden = false;
 }
 
-function drawPreviews(data) {
-  const bounds = [-122.515, 37.766, -122.393, 37.815];
+function drawPreviews(data, bounds) {
   const [west, south, east, north] = bounds;
   const visible = (path) => path.some(([lon, lat]) => lon >= west && lon <= east
     && lat >= south && lat <= north);
+  const intersects = (ring) => {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const [x, y] of ring) {
+      minX = Math.min(minX, x); minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+    }
+    return minX <= east && maxX >= west && minY <= north && maxY >= south;
+  };
+  const areas = Object.fromEntries(['land', 'urban', 'water', 'parks'].map((id) => [
+    id, data[id].features.flatMap(({geometry}) => geometry.type === 'Polygon'
+      ? [geometry.coordinates] : geometry.coordinates).filter(([outer]) => intersects(outer)),
+  ]));
+  const roads = {};
+  for (const {geometry, properties} of data.roads.features) {
+    const lines = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates;
+    for (const line of lines) {
+      if (visible(line)) (roads[properties.kind] ??= []).push(line);
+    }
+  }
 
   for (const canvas of document.querySelectorAll('[data-preview]')) {
     const theme = canvas.dataset.preview;
@@ -142,35 +283,29 @@ function drawPreviews(data) {
 
     ctx.fillStyle = s.water;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (const [id, fill] of [['land', s.land], ['water', s.water], ['parks', s.park]]) {
+    for (const [id, fill] of [['land', s.land], ['urban', s.urban], ['water', s.water], ['parks', s.park]]) {
+      if (!fill) continue;
       ctx.fillStyle = fill;
-      for (const {geometry} of data[id].features) {
-        const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-        for (const polygon of polygons) {
-          ctx.beginPath();
-          for (const ring of polygon) {
-            trace(ring);
-            ctx.closePath();
-          }
-          ctx.fill('evenodd');
+      for (const polygon of areas[id]) {
+        ctx.beginPath();
+        for (const ring of polygon) {
+          trace(ring);
+          ctx.closePath();
         }
+        ctx.fill('evenodd');
       }
     }
     const roadGroups = [
       [minorStreets, s.minor, .55], [arteries, theme === 'quiet' ? s.casing : s.major, .9],
       [highways, s.highway, 1.4],
     ];
-    if (theme === 'field') roadGroups.push([trails, s.trail, .52]);
+    if (['field', 'paper'].includes(theme)) roadGroups.push([trails, s.trail, .52]);
     for (const [kinds, color, weight] of roadGroups) {
       ctx.strokeStyle = color;
       ctx.lineWidth = weight;
       ctx.beginPath();
-      for (const {geometry, properties} of data.roads.features) {
-        if (!kinds.includes(properties.kind)) continue;
-        const lines = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates;
-        for (const line of lines) {
-          if (visible(line)) trace(line);
-        }
+      for (const kind of kinds) {
+        for (const line of roads[kind] ?? []) trace(line);
       }
       ctx.stroke();
     }
@@ -178,20 +313,26 @@ function drawPreviews(data) {
 }
 
 async function start() {
+  buildStylePicker();
+  addPaperGrain();
   setMode(mode);
   picker.addEventListener('change', (event) => setMode(event.target.value));
 
-  const loaded = await Promise.all(sourceNames.map(async (id) => [id, await loadData(id)]));
-  const data = Object.fromEntries(loaded);
-  places = data.places.features.map((feature) => ({
-    ...feature,
-    searchName: normalize(feature.properties.name),
-    searchCategory: normalize(categories[feature.properties.kind]),
-  }));
+  const response = await fetch('data/regions.json');
+  if (!response.ok) throw new Error('City index is unavailable');
+  regions = await response.json();
+  for (const [id, {name}] of Object.entries(regions)) city.add(new Option(name, id));
+  const requested = new URLSearchParams(location.search).get('city');
+  activeRegion = Object.hasOwn(regions, requested) ? requested : 'sf';
+  const region = regions[activeRegion];
+  describeRegion(activeRegion);
+  status.textContent = `Loading ${region.name}…`;
+  const data = await loadRegion(activeRegion);
+  updatePlaceIndex(data);
 
   map = new maplibregl.Map({
-    container: 'map', center, zoom: startZoom(), minZoom: 11.3, maxZoom: 18,
-    maxBounds: region, renderWorldCopies: false, attributionControl: false,
+    container: 'map', center: region.center, zoom: startZoom(region), minZoom: 11.3, maxZoom: 18,
+    maxBounds: region.bounds, renderWorldCopies: false, attributionControl: false,
     dragRotate: false, pitchWithRotate: false, touchPitch: false,
     style: {
       version: 8, glyphs: new URL('fonts/{fontstack}/{range}.pbf', document.baseURI).href
@@ -214,6 +355,7 @@ async function start() {
     for (const layer of layers(mode)) map.addLayer(layer);
 
     map.on('click', (event) => {
+      if (loadingRegion) return;
       const hits = map.queryRenderedFeatures(event.point, {layers: pointLayers});
       if (hits[0]) showPlace(hits[0]);
     });
@@ -223,10 +365,14 @@ async function start() {
     });
     ready = true;
     search.disabled = false;
+    city.disabled = false;
     status.hidden = true;
-    requestAnimationFrame(() => drawPreviews(data));
+    requestAnimationFrame(() => {
+      if (activeRegion === city.value) drawPreviews(data, region.preview);
+    });
   });
 
+  city.addEventListener('change', () => switchRegion(city.value));
   search.addEventListener('input', updateSearch);
   search.addEventListener('focus', updateSearch);
   document.querySelector('.search').addEventListener('submit', (event) => {
@@ -255,7 +401,10 @@ async function start() {
 
   byId('zoom-in').addEventListener('click', () => map.zoomIn());
   byId('zoom-out').addEventListener('click', () => map.zoomOut());
-  byId('reset').addEventListener('click', () => map.easeTo({center, zoom: startZoom()}));
+  byId('reset').addEventListener('click', () => {
+    const region = regions[activeRegion];
+    map.easeTo({center: region.center, zoom: startZoom(region)});
+  });
 }
 
 start().catch((error) => {

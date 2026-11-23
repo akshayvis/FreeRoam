@@ -1,6 +1,6 @@
 export const styles = {
   quiet: {
-    label: 'Quiet', water: '#c3dde4', land: '#f3f1e7', park: '#cbdcbd',
+    label: 'Quiet', caption: 'Just the essentials', water: '#c3dde4', land: '#f3f1e7', park: '#cbdcbd',
     parkLine: '#b3c9a8', minor: '#ffffff', major: '#fffdfa', casing: '#c4beab',
     highway: '#e8d9af', trail: '#7e9b78', ink: '#334b45', halo: '#f5f4eb',
     parkInk: '#3d634b', dot: '#466e60', dotInk: '#fffdfa', font: 'Noto Sans Regular',
@@ -9,7 +9,7 @@ export const styles = {
     roadLabelZoom: 13.7, neighborhoodZoom: 11.7, parkLabelZoom: 11.7,
   },
   night: {
-    label: 'Night Drive', water: '#0d1935', land: '#192a3b', park: '#234449',
+    label: 'Night Drive', caption: 'Neon night', water: '#0d1935', land: '#192a3b', park: '#234449',
     parkLine: '#315957', minor: '#40536a', major: '#8c9deb', casing: '#4a4180',
     highway: '#f8a7df', trail: '#4d8c84', ink: '#e7e6ff', halo: '#18263a',
     parkInk: '#83c5a9', dot: '#23324c', dotInk: '#b5c3ff', font: 'Noto Sans Bold',
@@ -19,7 +19,7 @@ export const styles = {
     neighborhoodZoom: 11.6, parkLabelZoom: 13.2,
   },
   field: {
-    label: 'Field Guide', water: '#a9b3a1', land: '#efdab0', park: '#c5bd81',
+    label: 'Field Guide', caption: 'Red Dead Redemption II–inspired', water: '#a9b3a1', land: '#efdab0', park: '#c5bd81',
     parkLine: '#9e9b61', minor: '#d8be92', major: '#bb956d', casing: '#ac815c',
     highway: '#bc8f63', trail: '#855734', ink: '#624829', halo: '#efdab1',
     parkInk: '#524f26', dot: '#78482e', dotInk: '#fff0c9', font: 'Noto Sans Bold',
@@ -27,6 +27,35 @@ export const styles = {
     named: ['viewpoint', 'landmark'], minorZoom: 13.2, trailZoom: 11.8,
     placeZoom: 12.8, discoveryZoom: 14.7, roadLabelZoom: 14.5,
     neighborhoodZoom: 12.1, parkLabelZoom: 11.6,
+  },
+  coastal: {
+    label: 'Coastal', caption: 'GTA 6–inspired', water: '#64a8ba', land: '#78998b',
+    urban: '#a0a8b0', park: '#507b68', parkLine: '#688f7b',
+    minor: '#d0d7d7', major: '#edf0e9', casing: '#8d9d98', highway: '#f1e4b7',
+    trail: '#d9d4be', ink: '#fffef6', halo: '#3a595c', parkInk: '#f1f2e5',
+    dot: '#416876', dotInk: '#f9f5e6', font: 'Noto Sans Bold',
+    essentials: ['transit', 'viewpoint'], discovery: ['landmark', 'recreation'],
+    named: [], minorZoom: 11.65, trailZoom: 14.5, placeZoom: 13, discoveryZoom: 15,
+    roadLabelZoom: 14.4, neighborhoodZoom: 12.25, parkLabelZoom: 12.9,
+  },
+  lofi: {
+    label: 'Lo-fi', caption: 'Soft color and quiet streets', water: '#b1badb', land: '#e7dce8',
+    park: '#b5c7bb', parkLine: '#a2b5ab', minor: '#f6edf1', major: '#f4e3df',
+    casing: '#baa7c4', highway: '#dfabc1', trail: '#8b788f', ink: '#554360',
+    halo: '#ece0ea', parkInk: '#445d55', dot: '#745f81', dotInk: '#fff0f7',
+    font: 'Noto Sans Regular', essentials: ['cafe', 'library'], discovery: ['recreation', 'transit'],
+    named: ['cafe'], minorZoom: 12.1, trailZoom: 13.3, placeZoom: 13.55,
+    discoveryZoom: 15, roadLabelZoom: 14.7, neighborhoodZoom: 12.15, parkLabelZoom: 12.25,
+  },
+  paper: {
+    label: 'Paper', caption: 'Ink on warm stock', water: '#d8e1e3', land: '#f1ead8',
+    park: '#d5decd', parkLine: '#788c79', minor: '#b5a993', major: '#f9f4e6',
+    casing: '#6a665d', highway: '#c79f63', trail: '#59504a', ink: '#302d29',
+    halo: '#f3ead7', parkInk: '#3f5649', dot: '#3c3830', dotInk: '#fbf2dd',
+    font: 'Noto Sans Regular', essentials: ['landmark', 'library'],
+    discovery: ['hospital', 'transit'], named: ['landmark'], minorZoom: 12.3,
+    trailZoom: 13.1, placeZoom: 13.25, discoveryZoom: 15.25, roadLabelZoom: 13.15,
+    neighborhoodZoom: 11.8, parkLabelZoom: 12,
   },
 };
 
@@ -83,14 +112,21 @@ function icons(id, mode, minzoom, group) {
 
 export function layers(mode) {
   const s = styles[mode];
+  const detailedParks = mode === 'field' || mode === 'paper';
   return [
     {id: 'background', type: 'background', paint: {'background-color': s.water}},
     area('land', s.land),
+    {...area('urban', s.urban ?? s.land),
+      paint: {'fill-color': s.urban ?? s.land, 'fill-opacity': s.urban ? .8 : 0}},
     area('water', s.water),
+    {id: 'depth', type: 'fill', source: 'depth', layout: {'fill-sort-key': ['get', 'depth']},
+      paint: {'fill-color': ['interpolate', ['linear'], ['get', 'depth'],
+        0, '#5ca4b6', 10, '#4d97ad', 20, '#428ba5', 50, '#367b96', 200, '#2c6b87'],
+        'fill-opacity': mode === 'coastal' ? 1 : 0}},
     area('parks', s.park),
     {id: 'park-outline', type: 'line', source: 'parks',
-      paint: {'line-color': s.parkLine, 'line-width': mode === 'field' ? .85 : .4}},
-    line('minor', minorStreets, s.minor, width(.52, 5), s.minorZoom),
+      paint: {'line-color': s.parkLine, 'line-width': detailedParks ? .85 : .4}},
+    line('minor', minorStreets, s.minor, width(mode === 'paper' ? .75 : .52, mode === 'paper' ? 2.8 : 5), s.minorZoom),
     line('artery-casing', arteries, s.casing, width(1.15, 8), 11),
     line('artery-inner', arteries, s.major, width(.68, 6.4), 11),
     line('highway-casing', highways, s.casing, width(2, 11), 10),
@@ -100,19 +136,19 @@ export function layers(mode) {
     labels('city-names', 'neighborhoods', s,
       {minzoom: 10, size: 18, spacing: .09, transform: 'uppercase', filter: ['==', kind, 'locality']}),
     labels('neighborhood-names', 'neighborhoods', s,
-      {minzoom: s.neighborhoodZoom, size: mode === 'night' ? 13 : 11,
+      {minzoom: s.neighborhoodZoom, size: mode === 'night' || mode === 'coastal' ? 13 : 11,
         spacing: .09, transform: 'uppercase', filter: ['==', kind, 'neighborhood']}),
     labels('park-names', 'parks', s,
-      {minzoom: s.parkLabelZoom, size: mode === 'field' ? 13 : 11, color: s.parkInk,
+      {minzoom: s.parkLabelZoom, size: detailedParks ? 13 : 11, color: s.parkInk,
         filter: ['all', hasName, inKinds(['park', 'nature_reserve', 'recreation_ground', 'golf_course']),
-          ['>=', ['get', 'area'], mode === 'field' ? .000002 : .000006]]}),
+          ['>=', ['get', 'area'], detailedParks ? .000002 : .000006]]}),
     labels('street-names', 'roads', s,
       {minzoom: s.roadLabelZoom, size: 10.5, placement: 'line',
         filter: ['all', hasName, inKinds(arteries)]}),
     icons('places-essential', mode, s.placeZoom, s.essentials),
     icons('places-discovery', mode, s.discoveryZoom, s.discovery),
     labels('place-names', 'places', s,
-      {minzoom: mode === 'night' ? 15 : 14.1, size: 10,
+      {minzoom: ['night', 'lofi', 'paper'].includes(mode) ? 15 : 14.1, size: 10,
         filter: inKinds(s.named), anchor: 'top', offset: [0, 1.3]}),
   ];
 }
@@ -125,6 +161,8 @@ export function makeIcon(mode, category) {
   ctx.beginPath();
   if (mode === 'field') {
     ctx.moveTo(22, 1); ctx.lineTo(43, 22); ctx.lineTo(22, 43); ctx.lineTo(1, 22); ctx.closePath();
+  } else if (mode === 'paper') {
+    ctx.roundRect(4, 4, 36, 36, 4);
   } else {
     ctx.arc(22, 22, 19, 0, 2 * Math.PI);
   }

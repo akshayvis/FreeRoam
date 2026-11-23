@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore the same San Francisco streets through three original map styles.">
+  <meta name="description" content="Explore San Francisco, New York City, and Bentonville through six original map styles.">
   <meta name="theme-color" content="#f7f7f2">
-  <title>Map Modes · San Francisco</title>
+  <title>Map Modes</title>
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
   <link rel="stylesheet" href="./app.css">
   <script src="./vendor/maplibre-gl.js" defer></script>
@@ -14,7 +14,11 @@
 <body>
   <header class="topbar">
     <a href="./" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Map Modes</a>
-    <span class="location"><span aria-hidden="true">◎</span> San Francisco, CA</span>
+    <label class="location">
+      <span aria-hidden="true">◎</span>
+      <span class="sr-only">Choose a city</span>
+      <select id="city" disabled></select>
+    </label>
   </header>
   <main class="workspace">
     <aside class="sidebar" aria-labelledby="title">
@@ -24,31 +28,13 @@
       </div>
       <fieldset class="style-picker">
         <legend>Map style</legend>
-        <label class="style-option">
-          <input type="radio" name="style" value="quiet" checked>
-          <canvas width="180" height="110" data-preview="quiet" aria-hidden="true"></canvas>
-          <span class="style-copy"><strong>Quiet</strong><small>Just the essentials</small></span>
-          <span class="check" aria-hidden="true"></span>
-        </label>
-        <label class="style-option">
-          <input type="radio" name="style" value="night">
-          <canvas width="180" height="110" data-preview="night" aria-hidden="true"></canvas>
-          <span class="style-copy"><strong>Night Drive</strong><small>GTA 6–inspired</small></span>
-          <span class="check" aria-hidden="true"></span>
-        </label>
-        <label class="style-option">
-          <input type="radio" name="style" value="field">
-          <canvas width="180" height="110" data-preview="field" aria-hidden="true"></canvas>
-          <span class="style-copy"><strong>Field Guide</strong><small>Red Dead Redemption–inspired</small></span>
-          <span class="check" aria-hidden="true"></span>
-        </label>
       </fieldset>
       <div class="sidebar-footer">
         <span class="info-icon" aria-hidden="true">i</span>
         <p>Select a place icon to reveal its name and category.</p>
       </div>
     </aside>
-    <section class="map-area" aria-label="Interactive map of San Francisco" data-style="quiet">
+    <section class="map-area" aria-label="Interactive city map" data-style="quiet">
       <div id="map"></div>
       <div class="map-top">
         <form class="search" role="search" autocomplete="off">
@@ -66,7 +52,7 @@
         <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
         <button id="reset" type="button" aria-label="Reset map view" title="Reset map view">◎</button>
       </div>
-      <div id="map-status" class="map-status" role="status">Loading the San Francisco map…</div>
+      <div id="map-status" class="map-status" role="status">Loading the map…</div>
       <div class="map-bottom">
         <div class="legend" id="map-legend" aria-label="Map legend"></div>
         <div class="attribution"><a href="https://overturemaps.org/" target="_blank" rel="noopener">© Overture Maps Foundation</a><span aria-hidden="true"> · </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span aria-hidden="true"> · </span><a href="./data/about.html" target="_blank" rel="noopener">Map data</a></div>

@@ -1,4 +1,4 @@
-"""Extract a reproducible San Francisco slice from Overture's public GeoParquet."""
+"""Extract reproducible regional map slices from Overture's public GeoParquet."""
 
 import argparse
 import gzip
@@ -9,14 +9,16 @@ from pathlib import Path
 import duckdb
 
 RELEASE = "2026-11-18.0"
-WEST, SOUTH, EAST, NORTH = -122.555, 37.684, -122.320, 37.861
-BOUNDS = f"ST_MakeEnvelope({WEST}, {SOUTH}, {EAST}, {NORTH})"
-INTERSECTS = (
-    f"bbox.xmax >= {WEST} AND bbox.xmin <= {EAST} "
-    f"AND bbox.ymax >= {SOUTH} AND bbox.ymin <= {NORTH}"
-)
 INDEX = f"https://stac.overturemaps.org/{RELEASE}/collections.parquet"
 OUTPUT = Path(__file__).resolve().parents[1] / "dist" / "data"
+REGIONS = json.loads((OUTPUT / "regions.json").read_text(encoding="utf-8"))
+
+
+def bbox_filter(bounds):
+    west, south, east, north = bounds
+    return (f"bbox.xmax >= {west} AND bbox.xmin <= {east} "
+            f"AND bbox.ymax >= {south} AND bbox.ymin <= {north}")
+
 
 SOURCES = {
     "land": ("land", "id, NULL AS name, 'land' AS kind", "TRUE", 3),
@@ -24,6 +26,10 @@ SOURCES = {
               "ST_Dimension(geometry) = 2", 3),
     "parks": ("land_use", "id, names.primary AS name, class AS kind",
               "class IN ('park', 'nature_reserve', 'recreation_ground', 'garden', 'protected_area', 'forest', 'golf_course')", 3),
+    "depth": ("bathymetry", "id, 'depth' AS kind, depth",
+              "depth IN (0, 10, 20, 30, 50, 100, 200)", 3),
+    "urban": ("land_use", "id, NULL AS name, class AS kind",
+              "class IN ('residential', 'commercial', 'industrial', 'retail', 'railway')", 3),
     "roads": ("segment", "id, names.primary AS name, class AS kind",
               """subtype = 'road' AND class IN (
                   'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential',
@@ -47,25 +53,36 @@ SOURCES = {
 }
 
 
-def extract(item, urls):
+def extract(item, urls, bounds, output, region):
     key, (_, properties, filters, dimension) = item
+    if not urls and key == "depth":
+        write_features(output, key, [])
+        return
     con = duckdb.connect(config={"threads": 2})
     con.execute("LOAD httpfs; LOAD spatial; SET enable_progress_bar = false")
+    envelope = "ST_MakeEnvelope({})".format(", ".join(map(str, bounds)))
     if dimension == 1:
         geometry = "geometry"
     else:
-        geometry = f"ST_CollectionExtract(ST_SimplifyPreserveTopology(ST_Intersection(geometry, {BOUNDS}), 0.000012), {dimension})"
+        geometry = f"ST_CollectionExtract(ST_SimplifyPreserveTopology(ST_Intersection(geometry, {envelope}), 0.000012), {dimension})"
     # ST_CollectionExtract uses 2 for lines and 3 for polygons.
     area_field = ", ST_Area(shape) AS area" if key == "parks" else ""
+    city_filter = ""
+    if region == "nyc":
+        if key == "roads":
+            city_filter = ("AND (name IS NOT NULL OR kind NOT IN ('footway', 'steps') "
+                           "OR ST_Length(shape) >= 0.0007)")
+        elif key in ("land", "water", "parks"):
+            city_filter = "AND (name IS NOT NULL OR ST_Area(shape) >= 0.00000015)"
     rows = con.execute(f"""
         WITH candidates AS (
             SELECT {properties}, {geometry} AS shape
             FROM read_parquet(?)
-            WHERE {INTERSECTS} AND ({filters})
+            WHERE {bbox_filter(bounds)} AND ({filters})
         )
         SELECT * EXCLUDE (shape){area_field}, ST_AsGeoJSON(ST_ReducePrecision(shape, 0.000001)) AS geometry
         FROM candidates
-        WHERE kind IS NOT NULL AND NOT ST_IsEmpty(shape)
+        WHERE kind IS NOT NULL AND NOT ST_IsEmpty(shape) {city_filter}
         ORDER BY id
     """, [urls])
     columns = [col[0] for col in rows.description]
@@ -91,32 +108,42 @@ def extract(item, urls):
         if key == "places":
             feature["id"] = feature_id
         features.append(feature)
-    if not features:
+    if not features and key != "depth":
         raise RuntimeError(f"No {key} features extracted")
-    path = OUTPUT / f"{key}.geojson.gz"
+    write_features(output, key, features)
+
+
+def write_features(output, key, features):
+    path = output / f"{key}.geojson.gz"
     payload = json.dumps({"type": "FeatureCollection", "features": features},
                          ensure_ascii=False, separators=(",", ":")).encode()
     path.write_bytes(gzip.compress(payload, compresslevel=6, mtime=0))
-    print(f"{key}: {len(features):,} features, {path.stat().st_size:,} bytes", flush=True)
+    print(f"{output.name}/{key}: {len(features):,} features, {path.stat().st_size:,} bytes", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--region", action="append", choices=REGIONS)
     parser.add_argument("--layer", action="append", choices=SOURCES)
-    selected = parser.parse_args().layer or SOURCES.keys()
+    args = parser.parse_args()
+    selected = args.layer or SOURCES.keys()
     con = duckdb.connect()
     con.execute("INSTALL httpfs; INSTALL spatial; LOAD httpfs")
-    files = {}
-    for layer, href in con.execute(
-        f"SELECT collection, assets.aws.href FROM read_parquet(?) WHERE {INTERSECTS} ORDER BY 1, 2",
-        [INDEX],
-    ).fetchall():
-        files.setdefault(layer, []).append(href)
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = [pool.submit(extract, (key, SOURCES[key]), files[SOURCES[key][0]]) for key in selected]
-        for job in jobs:
-            job.result()
+    con.execute("CREATE TEMP TABLE stac AS SELECT collection, assets.aws.href AS href, bbox FROM read_parquet(?)", [INDEX])
+    for region in args.region or REGIONS:
+        bounds = REGIONS[region]["bounds"]
+        files = {}
+        for layer, href in con.execute(
+            f"SELECT collection, href FROM stac WHERE {bbox_filter(bounds)} ORDER BY 1, 2"
+        ).fetchall():
+            files.setdefault(layer, []).append(href)
+        output = OUTPUT if region == "sf" else OUTPUT / region
+        output.mkdir(parents=True, exist_ok=True)
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            jobs = [pool.submit(extract, (key, SOURCES[key]), files.get(SOURCES[key][0], []), bounds, output, region)
+                    for key in selected]
+            for job in jobs:
+                job.result()
 
 
 if __name__ == "__main__":
