@@ -172,3 +172,7 @@ input:checked~.check{border:4px solid #21694f;background:#f5fff6}
  .style-option{min-height:53px}
  .style-option canvas{height:39px}
 }
+.location select{max-width:clamp(122px,28vw,205px)}
+@media(max-width:390px){
+ .location select{max-width:41vw}
+}

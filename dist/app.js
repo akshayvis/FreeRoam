@@ -1,5 +1,5 @@
-import {arteries, categories, highways, layers, minorStreets, styles, trails} from './styles.js?v=game-styles';
-import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=game-styles';
+import {arteries, categories, highways, layers, minorStreets, styles, trails} from './styles.js?v=bay-cities';
+import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=bay-cities';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -436,10 +436,19 @@ async function start() {
     }
   });
 
-  const response = await fetch('data/regions.json?v=game-styles');
+  const response = await fetch('data/regions.json?v=bay-cities');
   if (!response.ok) throw new Error('City index is unavailable');
   regions = await response.json();
-  for (const [id, {name}] of Object.entries(regions)) city.add(new Option(name, id));
+  const cityGroups = new Map();
+  for (const [id, {name, optionLabel, group}] of Object.entries(regions)) {
+    if (!cityGroups.has(group)) {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = group;
+      cityGroups.set(group, optgroup);
+      city.append(optgroup);
+    }
+    cityGroups.get(group).append(new Option(optionLabel ?? name, id));
+  }
   const requested = new URLSearchParams(location.search).get('city');
   activeRegion = Object.hasOwn(regions, requested) ? requested : 'sf';
   const region = regions[activeRegion];

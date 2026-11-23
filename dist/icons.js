@@ -15,6 +15,7 @@ const glyphs = {
   childrens_museum: 'M12 5l2.2 4.3 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8L5 10l4.8-.7z',
   civilization_museum: 'M8 5h8m-6 0v4l-3 4q-2 5 3 6h4q5-1 3-6l-3-4V5M8 13h8',
   community_museum: 'M7 7h.1m5-1h.1m5 1h.1M4.5 16v-3q2.5-4 5-1m5 0q2.5-3 5 1v3M9 18v-4q3-4 6 0v4z',
+  computer_museum: 'M5 6h14v10H5zM12 16v3m-4 0h8M8 10l2 1.5L8 13m4 0h3',
   contemporary_art_museum: 'M5 18l3-11 6 6 4-7 1 12zM10 17l3-6',
   costume_museum: 'M10 8a2 2 0 1 1 2 2v2l7 4q1 2-1 2H6q-2 0-1-2l7-4',
   design_museum: 'M5 18V6h13zM8 11v4h4zM5 9h2m-2 4h2',
@@ -24,6 +25,7 @@ const glyphs = {
   photography_museum: 'M5 8h4l1-2h4l1 2h4v10H5zM12 10a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
   science_museum: 'M9 5h6m-5 0v5l-4 7q-.5 2 1.5 2h9q2 0 1.5-2l-4-7V5M8 15h8',
   sports_museum: 'M8 6h8v5q0 4-4 4t-4-4zM8 8H5v2q0 3 4 3m7-5h3v2q0 3-4 3m-3 2v4m-3 0h6',
+  textile_museum: 'M8 5h8v2H8zm1 2v10m6-10v10m-7 0h8v2H8zm2-8 4 2m-4 1 4 2',
   state_museum: 'M5 18h14M7 16h10v-4H7zM8 11q0-4 4-5 4 1 4 5M12 6V4',
   library: 'M12 8q-3-2-7-1v10q4-1 7 1 3-2 7-1V7q-4-1-7 1v10',
   recreation: 'M5 18h14M7 17l2-9h6l2 9M9 13h6',
@@ -45,6 +47,7 @@ export const geography = {
     golf_course: 'M9 6v12m0-11 7 2-7 2m-4 7q7 3 14 0',
     nature_reserve: 'M7 16q-1-7 10-10 0 9-6 11m-5 2 8-8',
     recreation_ground: 'M6 7h12v10H6zM12 7v10m-2-5h4',
+    protected_area: 'M7 6l5-2 5 2v8q-1 3-5 5-4-2-5-5zm2 6 2 2 4-5',
   },
   roads: {
     motorway: 'M9 5l-3 14m9-14 3 14m-6-12v2m0 3v2m0 3v2',

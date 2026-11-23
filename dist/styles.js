@@ -1,4 +1,4 @@
-import {geography, placeIconKeys} from './icons.js?v=game-styles';
+import {geography, placeIconKeys} from './icons.js?v=bay-cities';
 
 export const styles = {
   quiet: {
@@ -50,7 +50,7 @@ export const styles = {
     discoveryZoom: 14.5, roadLabelZoom: 13.8, neighborhoodZoom: 11.8, parkLabelZoom: 12.35,
   },
   spider: {
-    label: 'Marvel’s Spider-Man 2', caption: 'Violet city districts', water: '#211d39', land: '#37294f',
+    label: 'Spider-Man', caption: 'Violet city districts', water: '#211d39', land: '#37294f',
     urban: '#4b3867', park: '#344861', parkLine: '#657696', minor: '#776ba6',
     major: '#c8b8f3', casing: '#635086', highway: '#f0a0b1', trail: '#8da8bc',
     ink: '#f8f0ff', halo: '#2d2144', parkInk: '#c7e8f0', dot: '#30254f', dotInk: '#f5b0d7',
