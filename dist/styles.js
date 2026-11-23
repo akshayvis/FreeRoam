@@ -1,8 +1,8 @@
-import {geography, placeIconKeys} from './icons.js';
+import {geography, placeIconKeys} from './icons.js?v=game-styles';
 
 export const styles = {
   quiet: {
-    label: 'Quiet', caption: 'Just the essentials', water: '#c3dde4', land: '#f3f1e7', park: '#cbdcbd',
+    label: 'Classic', caption: 'Everyday streets', water: '#c3dde4', land: '#f3f1e7', park: '#cbdcbd',
     parkLine: '#b3c9a8', minor: '#ffffff', major: '#fffdfa', casing: '#c4beab',
     highway: '#e8d9af', trail: '#7e9b78', ink: '#334b45', halo: '#f5f4eb',
     parkInk: '#3d634b', dot: '#466e60', dotInk: '#fffdfa', font: 'Noto Sans Regular',
@@ -21,17 +21,17 @@ export const styles = {
     neighborhoodZoom: 11.6, parkLabelZoom: 13.2,
   },
   field: {
-    label: 'Field Guide', caption: 'Red Dead Redemption II–inspired', water: '#a9b3a1', land: '#efdab0', park: '#c5bd81',
-    parkLine: '#9e9b61', minor: '#d8be92', major: '#bb956d', casing: '#ac815c',
-    highway: '#bc8f63', trail: '#855734', ink: '#624829', halo: '#efdab1',
-    parkInk: '#524f26', dot: '#78482e', dotInk: '#fff0c9', font: 'Noto Sans Bold',
+    label: 'Red Dead Redemption 2', caption: 'Frontier atlas', water: '#a6a28e', land: '#dfc49d', park: '#cfb58b',
+    parkLine: '#b8a17d', minor: '#b49a79', major: '#71604d', casing: '#c1a47e',
+    highway: '#574b3d', trail: '#8a6e52', ink: '#4a3d31', halo: '#e1c7a1',
+    parkInk: '#65583f', dot: '#704b39', dotInk: '#fff2d3', font: 'Noto Sans Bold',
     essentials: ['viewpoint', 'recreation', 'landmark'], discovery: ['hospital', 'library'],
     minorZoom: 13.2, trailZoom: 11.8,
     placeZoom: 12.8, discoveryZoom: 14.7, roadLabelZoom: 14.5,
     neighborhoodZoom: 12.1, parkLabelZoom: 11.6,
   },
   coastal: {
-    label: 'Coastal', caption: 'GTA 6–inspired', water: '#64a8ba', land: '#78998b',
+    label: 'GTA 6', caption: 'Coastal daylight', water: '#64a8ba', land: '#78998b',
     urban: '#a0a8b0', park: '#507b68', parkLine: '#688f7b',
     minor: '#d0d7d7', major: '#edf0e9', casing: '#8d9d98', highway: '#f1e4b7',
     trail: '#d9d4be', ink: '#fffef6', halo: '#3a595c', parkInk: '#f1f2e5',
@@ -39,6 +39,24 @@ export const styles = {
     essentials: ['transit', 'viewpoint'], discovery: ['landmark', 'recreation'],
     minorZoom: 11.65, trailZoom: 14.5, placeZoom: 13, discoveryZoom: 15,
     roadLabelZoom: 14.4, neighborhoodZoom: 12.25, parkLabelZoom: 12.9,
+  },
+  sanandreas: {
+    label: 'GTA: San Andreas', caption: 'Retro street atlas', water: '#244e8b', land: '#85966c',
+    urban: '#dedbc6', park: '#64824e', parkLine: '#48643b', minor: '#cacbc3',
+    major: '#f7f2d9', casing: '#596459', highway: '#e7ba73', trail: '#486343',
+    ink: '#f9f6e9', halo: '#283634', parkInk: '#f6f4dc', dot: '#272f31', dotInk: '#f7e9b4',
+    font: 'Noto Sans Bold', essentials: ['hospital', 'transit', 'landmark'],
+    discovery: ['cafe', 'viewpoint'], minorZoom: 11.55, trailZoom: 13.8, placeZoom: 12,
+    discoveryZoom: 14.5, roadLabelZoom: 13.8, neighborhoodZoom: 11.8, parkLabelZoom: 12.35,
+  },
+  spider: {
+    label: 'Marvel’s Spider-Man 2', caption: 'Violet city districts', water: '#211d39', land: '#37294f',
+    urban: '#4b3867', park: '#344861', parkLine: '#657696', minor: '#776ba6',
+    major: '#c8b8f3', casing: '#635086', highway: '#f0a0b1', trail: '#8da8bc',
+    ink: '#f8f0ff', halo: '#2d2144', parkInk: '#c7e8f0', dot: '#30254f', dotInk: '#f5b0d7',
+    font: 'Noto Sans Bold', essentials: ['transit', 'landmark', 'viewpoint'],
+    discovery: ['recreation', 'hospital'], minorZoom: 11.5, trailZoom: 14, placeZoom: 12,
+    discoveryZoom: 14.8, roadLabelZoom: 13.3, neighborhoodZoom: 11.6, parkLabelZoom: 12.35,
   },
   lofi: {
     label: 'Lo-fi', caption: 'Soft color and quiet streets', water: '#b1badb', land: '#e7dce8',
@@ -130,7 +148,9 @@ function icons(id, mode, minzoom, group, detailed, nameZoom) {
 export function layers(mode, density) {
   const s = styles[mode];
   const detailed = density === 'detailed';
-  const detailedParks = detailed || mode === 'field' || mode === 'paper';
+  const frontier = mode === 'field';
+  const districts = mode === 'spider';
+  const detailedParks = detailed || frontier || mode === 'paper';
   const parkLabels = labels('park-names', 'parks', s, {
     minzoom: detailed ? Math.min(s.parkLabelZoom, 11.8) : s.parkLabelZoom,
     size: detailedParks ? 12 : 11, color: s.parkInk,
@@ -142,6 +162,16 @@ export function layers(mode, density) {
     area('land', s.land),
     {...area('urban', s.urban ?? s.land),
       paint: {'fill-color': s.urban ?? s.land, 'fill-opacity': s.urban ? .8 : 0}},
+    {id: 'district-fill', type: 'fill', source: 'districts',
+      layout: {'fill-sort-key': ['match', kind, 'locality', 0, 'county', 0, 1]},
+      paint: {'fill-color': ['match', ['get', 'band'], 0, '#7751a9', 1, '#6652a1', 2, '#7c4c91', '#535e9a'],
+        'fill-opacity': districts ? (detailed ? .42 : .28) : 0}},
+    {id: 'district-outline', type: 'line', source: 'districts',
+      layout: {'line-join': 'round', 'line-cap': 'round'},
+      paint: {'line-color': frontier ? '#775d42' : '#bb9bec',
+        'line-width': width(frontier ? 1.15 : 1.4, frontier ? 1.8 : 2.2),
+        'line-dasharray': frontier ? [4, 2, 1, 2] : [1, 0],
+        'line-opacity': frontier ? .6 : districts ? .75 : 0}},
     area('water', s.water),
     {id: 'depth', type: 'fill', source: 'depth', layout: {'fill-sort-key': ['get', 'depth']},
       paint: {'fill-color': ['interpolate', ['linear'], ['get', 'depth'],
@@ -158,10 +188,10 @@ export function layers(mode, density) {
     line('trail', ['path', 'track', 'steps'], s.trail, width(.85, 2.5), detailed ? Math.min(s.trailZoom, 12.5) : s.trailZoom, [2.1, 1.6]),
     line('footway', ['footway', 'cycleway'], s.trail, width(.55, 2), detailed ? 13.75 : Math.max(s.trailZoom, 14), [2.1, 1.6]),
     labels('city-names', 'neighborhoods', s,
-      {minzoom: 10, size: 18, spacing: .09, transform: 'uppercase', filter: ['==', kind, 'locality']}),
+      {minzoom: 10, size: 18, spacing: .09, transform: 'uppercase', filter: inKinds(frontier ? [] : ['locality'])}),
     labels('neighborhood-names', 'neighborhoods', s,
-      {minzoom: detailed ? Math.min(s.neighborhoodZoom, 11.6) : s.neighborhoodZoom, size: mode === 'night' || mode === 'coastal' ? 13 : 11,
-        spacing: .09, transform: 'uppercase', filter: ['==', kind, 'neighborhood']}),
+      {minzoom: detailed ? Math.min(s.neighborhoodZoom, 11.6) : s.neighborhoodZoom, size: ['night', 'coastal', 'sanandreas', 'spider'].includes(mode) ? 13 : frontier ? 12 : 11,
+        spacing: frontier ? .16 : .09, transform: 'uppercase', filter: ['==', kind, 'neighborhood']}),
     {
       ...parkLabels,
       layout: {
@@ -178,9 +208,13 @@ export function layers(mode, density) {
     labels('local-street-names', 'roads', s,
       {minzoom: detailed ? 15.15 : 24, size: 10, placement: 'line',
         filter: ['all', hasName, inKinds(minorStreets)]}),
-    icons('places-essential', mode, detailed ? 11.6 : s.placeZoom,
+    icons('places-essential', mode, detailed ? (frontier ? 12.5 : 11.6) : s.placeZoom,
       detailed ? placeKinds.filter((key) => key !== 'cafe') : s.essentials, detailed, 13.6),
     icons('places-discovery', mode, detailed ? 13.1 : s.discoveryZoom,
       detailed ? ['cafe'] : s.discovery, detailed, 14.6),
+    {id: 'area-titles', type: 'symbol', source: 'area-titles', minzoom: 11,
+      layout: {'icon-image': frontier ? ['get', 'sprite'] : '',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 11, .65, 12.5, 1, 15, 1.1],
+        'icon-padding': 10, 'icon-allow-overlap': true, 'symbol-sort-key': ['get', 'order']}},
   ];
 }

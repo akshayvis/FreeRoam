@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore San Francisco, New York City, and Bentonville through six original map styles.">
+  <meta name="description" content="Explore San Francisco, New York City, and Bentonville through eight original map styles.">
   <meta name="theme-color" content="#f7f7f2">
   <title>Map Modes</title>
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./app.css?v=game-styles">
   <script src="./vendor/maplibre-gl.js" defer></script>
-  <script src="./app.js" type="module"></script>
+  <script src="./app.js?v=game-styles" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -46,13 +46,13 @@
           <div id="search-results" class="search-results" hidden></div>
         </form>
         <div class="map-actions">
-          <span class="mode-label" id="mode-label">Quiet map</span>
+          <span class="mode-label" id="mode-label">Classic map</span>
           <details class="map-settings">
             <summary>Settings</summary>
             <div class="settings-panel">
               <fieldset id="density">
                 <legend>Map detail</legend>
-                <p id="density-style">Quiet</p>
+                <p id="density-style">Classic</p>
                 <label><input type="radio" name="density" value="minimal" aria-label="Minimal"> Minimal</label>
                 <label><input type="radio" name="density" value="detailed" aria-label="Detailed"> Detailed</label>
               </fieldset>

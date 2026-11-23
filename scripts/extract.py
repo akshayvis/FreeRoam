@@ -28,6 +28,13 @@ SOURCES = {
               "class IN ('park', 'nature_reserve', 'recreation_ground', 'garden', 'protected_area', 'forest', 'golf_course')", 3),
     "depth": ("bathymetry", "id, 'depth' AS kind, depth",
               "depth IN (0, 10, 20, 30, 50, 100, 200)", 3),
+    "districts": ("division_area", "id, names.primary AS name, subtype AS kind",
+                  """names.primary IS NOT NULL AND (
+                    subtype = 'locality'
+                    OR subtype IN ('neighborhood', 'macrohood')
+                      AND names.primary NOT ILIKE '%historic district%'
+                    OR subtype = 'county' AND names.primary = 'San Francisco'
+                  )""", 3),
     "urban": ("land_use", "id, NULL AS name, class AS kind",
               "class IN ('residential', 'commercial', 'industrial', 'retail', 'railway')", 3),
     "roads": ("segment", "id, names.primary AS name, class AS kind",
@@ -68,6 +75,10 @@ def extract(item, urls, bounds, output, region):
     # ST_CollectionExtract uses 2 for lines and 3 for polygons.
     area_field = ", ST_Area(shape) AS area" if key == "parks" else ""
     city_filter = ""
+    if key == "districts":
+        primary_areas = ", ".join("'" + name.replace("'", "''") + "'" for name in REGIONS[region]["areaNames"])
+        city_filter = (f"AND (name IN ({primary_areas}) OR kind IN ('neighborhood', 'macrohood')) "
+                       "AND ST_Area(shape) >= 0.000006")
     if region == "nyc":
         if key == "roads":
             city_filter = ("AND (name IS NOT NULL OR kind NOT IN ('footway', 'steps') "
@@ -101,6 +112,8 @@ def extract(item, urls, bounds, output, region):
         feature_id = fields.pop("id")
         if "area" in fields:
             fields["area"] = round(fields["area"], 10)
+        if key == "districts":
+            fields["band"] = sum(ord(char) for char in fields["name"]) % 4
         if "confidence" in fields:
             fields["confidence"] = round(fields["confidence"], 2)
         feature = {"type": "Feature", "geometry": geom,

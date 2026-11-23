@@ -73,6 +73,12 @@ export const geography = {
     locality: 'M5 18v-6h4V7h5v4h5v7zm6-8h1m-1 3h1m-1 3h1',
     neighborhood: 'M5 8h6v8H5zm8 2h6v8h-6z',
   },
+  districts: {
+    locality: 'M5 18v-6h4V7h5v4h5v7zm6-8h1m-1 3h1m-1 3h1',
+    county: 'M6 7l4-2 3 2 4-1 1 5 2 3-5 5-3-1-4 1-2-4z',
+    macrohood: 'M5 5h14v14H5zm2 7h10m-5-5v10',
+    neighborhood: 'M5 8h6v8H5zm8 2h6v8h-6z',
+  },
   land: {land: 'M5 17l5-9 3 4 2-3 4 8z'},
   water: {water: 'M5 9q2-2 4 0t4 0 4 0l2 .5M5 14q2-2 4 0t4 0 4 0l2 .5'},
   depth: {depth: 'M5 8q2-2 4 0t4 0 4 0l2 .5M5 12h14m-11 3h8m-6 3h4'},
@@ -85,6 +91,8 @@ const treatments = {
   coastal: {shape: 'shield', width: 1.55, border: 1.15},
   lofi: {shape: 'soft', width: 1.45, border: .75},
   paper: {shape: 'stamp', width: 1.05, border: .7},
+  sanandreas: {shape: 'pixel', width: 1.55, border: 1.15},
+  spider: {shape: 'hex', width: 1.35, border: 1.05},
 };
 
 const frames = {
@@ -93,6 +101,8 @@ const frames = {
   shield: 'M4 3h16l1.5 4v7q-1 5-9.5 8-8.5-3-9.5-8V7z',
   soft: 'M13 2c6 0 10 3 9 9 0 7-4 11-11 11S1 18 2 12C2 6 7 2 13 2z',
   stamp: 'M3 3h18v18H3z',
+  pixel: 'M6 2h12v2h3v3h2v10h-2v3h-3v2H6v-2H3v-3H1V7h2V4h3z',
+  hex: 'M12 1.5l9 4.8v11.4L12 22.5l-9-4.8V6.3z',
 };
 
 export function drawIcon(mode, key, style, group = 'places') {
@@ -106,7 +116,7 @@ export function drawIcon(mode, key, style, group = 'places') {
   ctx.fillStyle = style.dot;
   ctx.strokeStyle = style.halo;
   ctx.lineWidth = treatment.border;
-  if (mode === 'night') {
+  if (mode === 'night' || mode === 'spider') {
     ctx.strokeStyle = style.dotInk;
     ctx.shadowColor = style.dotInk;
     ctx.shadowBlur = 4;
@@ -134,6 +144,41 @@ export function drawIcon(mode, key, style, group = 'places') {
     ctx.translate(-12, -12);
   }
   ctx.stroke(new Path2D(path));
+  return canvas;
+}
+
+export function drawAreaTitle(value) {
+  const characters = [...value.toLocaleUpperCase('en-US')];
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const font = 'bold 23px Georgia, serif';
+  const spacing = 8;
+  ctx.font = font;
+  const widths = characters.map((c) => ctx.measureText(c).width);
+  const length = widths.reduce((sum, size) => sum + size, 0) + spacing * (widths.length - 1);
+  const padding = 9;
+  canvas.width = Math.ceil((length + 2 * padding) * 2);
+  canvas.height = 94;
+  ctx.scale(2, 2);
+  ctx.font = font;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#423830';
+  ctx.strokeStyle = '#e0c6a0';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2.5;
+  let left = padding;
+  characters.forEach((character, index) => {
+    const center = left + widths[index] / 2;
+    const t = (center - padding - length / 2) / (length / 2);
+    ctx.save();
+    ctx.translate(center, 21 + 7 * t * t);
+    ctx.rotate(t * .13);
+    ctx.strokeText(character, 0, 0);
+    ctx.fillText(character, 0, 0);
+    ctx.restore();
+    left += widths[index] + spacing;
+  });
   return canvas;
 }
 

@@ -1,5 +1,5 @@
-import {arteries, categories, highways, layers, minorStreets, styles, trails} from './styles.js';
-import {drawIcon, featureName, geography, placeIconKeys} from './icons.js';
+import {arteries, categories, highways, layers, minorStreets, styles, trails} from './styles.js?v=game-styles';
+import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=game-styles';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -10,7 +10,7 @@ const city = byId('city');
 const startZoom = (region) => region.zoom[mapArea.clientWidth < 590 ? 0 : 1];
 const picker = document.querySelector('.style-picker');
 const pointLayers = ['places-essential', 'places-discovery'];
-const sourceNames = ['land', 'water', 'urban', 'roads', 'parks', 'neighborhoods', 'places', 'depth'];
+const sourceNames = ['land', 'water', 'urban', 'roads', 'parks', 'neighborhoods', 'places', 'depth', 'districts'];
 
 let map;
 let popup;
@@ -62,6 +62,7 @@ function showMapKey() {
     ['Roads and paths', [['roads', Object.keys(geography.roads)]]],
     ['Developed land', [['urban', Object.keys(geography.urban)]]],
     ['Neighborhoods and cities', [['neighborhoods', Object.keys(geography.neighborhoods)]]],
+    ['Area boundaries', [['districts', Object.keys(geography.districts)]]],
     ['Land and water', ['land', 'water', 'depth'].map((key) => [key, [key]])],
   ];
   keyGroups.replaceChildren(...groups.map(([title, sections], index) => {
@@ -106,7 +107,37 @@ async function loadRegion(region, signal) {
     const batch = sourceNames.slice(i, i + 4);
     await Promise.all(batch.map(async (id) => { data[id] = await loadData(region, id, signal); }));
   }
+  data['area-titles'] = areaTitles(data.neighborhoods, region);
   return data;
+}
+
+function areaTitles(neighborhoods, regionId) {
+  const region = regions[regionId];
+  const localities = new Map(neighborhoods.features
+    .filter((feature) => feature.properties.kind === 'locality')
+    .map((feature) => [feature.properties.name, feature.geometry.coordinates]));
+  const features = [];
+  const names = region.areaNames ?? [];
+  names.forEach((name, order) => {
+    const center = (order === 0 ? region.areaTitleCenter : undefined) ?? localities.get(name);
+    if (center) {
+      features.push({
+        type: 'Feature',
+        geometry: {type: 'Point', coordinates: center},
+        properties: {name, order, sprite: `area-title-${regionId}-${order}`},
+      });
+    }
+  });
+  return {type: 'FeatureCollection', features};
+}
+
+function registerAreaTitles(collection) {
+  for (const {properties: {name, sprite}} of collection.features) {
+    if (map.hasImage(sprite)) continue;
+    const canvas = drawAreaTitle(name);
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    map.addImage(sprite, pixels, {pixelRatio: 2});
+  }
 }
 
 function updatePlaceIndex(data) {
@@ -149,7 +180,8 @@ async function switchRegion(next) {
     popup?.remove();
     search.value = '';
     updatePlaceIndex(data);
-    for (const id of sourceNames) map.getSource(id).setData(data[id]);
+    registerAreaTitles(data['area-titles']);
+    for (const [id, features] of Object.entries(data)) map.getSource(id).setData(features);
     map.setMaxBounds(null);
     map.jumpTo({center: region.center, zoom: startZoom(region)});
     map.setMaxBounds(region.bounds);
@@ -231,7 +263,8 @@ function setMode(next) {
   }
   const entries = ['field', 'paper'].includes(mode)
     ? [['Parks and open space', s.park, true], ['Paths', s.trail]]
-    : [['Main roads', ['night', 'coastal', 'lofi'].includes(mode) ? s.highway : s.casing], ['Parks', s.park, true]];
+    : [['Main roads', ['night', 'coastal', 'lofi', 'sanandreas', 'spider'].includes(mode) ? s.highway : s.casing],
+      mode === 'spider' ? ['Districts', '#8d6db1', true] : ['Parks', s.park, true]];
 
   byId('map-legend').replaceChildren(...entries.map(([name, color, area]) => {
     const item = document.createElement('span');
@@ -328,7 +361,7 @@ function drawPreviews(data, bounds) {
     }
     return minX <= east && maxX >= west && minY <= north && maxY >= south;
   };
-  const areas = Object.fromEntries(['land', 'urban', 'water', 'parks'].map((id) => [
+  const areas = Object.fromEntries(['land', 'urban', 'districts', 'water', 'parks'].map((id) => [
     id, data[id].features.flatMap(({geometry}) => geometry.type === 'Polygon'
       ? [geometry.coordinates] : geometry.coordinates).filter(([outer]) => intersects(outer)),
   ]));
@@ -353,7 +386,8 @@ function drawPreviews(data, bounds) {
 
     ctx.fillStyle = s.water;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (const [id, fill] of [['land', s.land], ['urban', s.urban], ['water', s.water], ['parks', s.park]]) {
+    for (const [id, fill] of [['land', s.land], ['urban', s.urban], ['districts', theme === 'spider' ? '#604786' : null],
+      ['water', s.water], ['parks', s.park]]) {
       if (!fill) continue;
       ctx.fillStyle = fill;
       for (const polygon of areas[id]) {
@@ -402,7 +436,7 @@ async function start() {
     }
   });
 
-  const response = await fetch('data/regions.json');
+  const response = await fetch('data/regions.json?v=game-styles');
   if (!response.ok) throw new Error('City index is unavailable');
   regions = await response.json();
   for (const [id, {name}] of Object.entries(regions)) city.add(new Option(name, id));
@@ -421,7 +455,7 @@ async function start() {
     style: {
       version: 8, glyphs: new URL('fonts/{fontstack}/{range}.pbf', document.baseURI).href
         .replaceAll('%7B', '{').replaceAll('%7D', '}'),
-      sources: Object.fromEntries(sourceNames.map((id) => [id, {
+      sources: Object.fromEntries(Object.keys(data).map((id) => [id, {
         type: 'geojson', data: data[id], maxzoom: 16, tolerance: id === 'roads' ? .6 : .35,
       }])),
       layers: [{id: 'background', type: 'background', paint: {'background-color': styles[mode].water}}],
@@ -439,6 +473,7 @@ async function start() {
         }
       }
     }
+    registerAreaTitles(data['area-titles']);
     map.removeLayer('background');
     for (const layer of layers(mode, mapDensity())) map.addLayer(layer);
 
