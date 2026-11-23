@@ -1,3 +1,5 @@
+import {geography, placeIconKeys} from './icons.js';
+
 export const styles = {
   quiet: {
     label: 'Quiet', caption: 'Just the essentials', water: '#c3dde4', land: '#f3f1e7', park: '#cbdcbd',
@@ -5,7 +7,7 @@ export const styles = {
     highway: '#e8d9af', trail: '#7e9b78', ink: '#334b45', halo: '#f5f4eb',
     parkInk: '#3d634b', dot: '#466e60', dotInk: '#fffdfa', font: 'Noto Sans Regular',
     essentials: ['hospital', 'transit'], discovery: ['library', 'recreation', 'landmark'],
-    named: [], minorZoom: 12, trailZoom: 14.2, placeZoom: 11.7, discoveryZoom: 14.7,
+    minorZoom: 12, trailZoom: 14.2, placeZoom: 11.7, discoveryZoom: 14.7,
     roadLabelZoom: 13.7, neighborhoodZoom: 11.7, parkLabelZoom: 11.7,
   },
   night: {
@@ -14,7 +16,7 @@ export const styles = {
     highway: '#f8a7df', trail: '#4d8c84', ink: '#e7e6ff', halo: '#18263a',
     parkInk: '#83c5a9', dot: '#23324c', dotInk: '#b5c3ff', font: 'Noto Sans Bold',
     essentials: ['transit', 'landmark', 'hospital'], discovery: ['cafe'],
-    named: ['transit', 'landmark'], minorZoom: 12.1, trailZoom: 15.1,
+    minorZoom: 12.1, trailZoom: 15.1,
     placeZoom: 12.1, discoveryZoom: 15.6, roadLabelZoom: 12.7,
     neighborhoodZoom: 11.6, parkLabelZoom: 13.2,
   },
@@ -24,7 +26,7 @@ export const styles = {
     highway: '#bc8f63', trail: '#855734', ink: '#624829', halo: '#efdab1',
     parkInk: '#524f26', dot: '#78482e', dotInk: '#fff0c9', font: 'Noto Sans Bold',
     essentials: ['viewpoint', 'recreation', 'landmark'], discovery: ['hospital', 'library'],
-    named: ['viewpoint', 'landmark'], minorZoom: 13.2, trailZoom: 11.8,
+    minorZoom: 13.2, trailZoom: 11.8,
     placeZoom: 12.8, discoveryZoom: 14.7, roadLabelZoom: 14.5,
     neighborhoodZoom: 12.1, parkLabelZoom: 11.6,
   },
@@ -35,7 +37,7 @@ export const styles = {
     trail: '#d9d4be', ink: '#fffef6', halo: '#3a595c', parkInk: '#f1f2e5',
     dot: '#416876', dotInk: '#f9f5e6', font: 'Noto Sans Bold',
     essentials: ['transit', 'viewpoint'], discovery: ['landmark', 'recreation'],
-    named: [], minorZoom: 11.65, trailZoom: 14.5, placeZoom: 13, discoveryZoom: 15,
+    minorZoom: 11.65, trailZoom: 14.5, placeZoom: 13, discoveryZoom: 15,
     roadLabelZoom: 14.4, neighborhoodZoom: 12.25, parkLabelZoom: 12.9,
   },
   lofi: {
@@ -44,7 +46,7 @@ export const styles = {
     casing: '#baa7c4', highway: '#dfabc1', trail: '#8b788f', ink: '#554360',
     halo: '#ece0ea', parkInk: '#445d55', dot: '#745f81', dotInk: '#fff0f7',
     font: 'Noto Sans Regular', essentials: ['cafe', 'library'], discovery: ['recreation', 'transit'],
-    named: ['cafe'], minorZoom: 12.1, trailZoom: 13.3, placeZoom: 13.55,
+    minorZoom: 12.1, trailZoom: 13.3, placeZoom: 13.55,
     discoveryZoom: 15, roadLabelZoom: 14.7, neighborhoodZoom: 12.15, parkLabelZoom: 12.25,
   },
   paper: {
@@ -53,7 +55,7 @@ export const styles = {
     casing: '#6a665d', highway: '#c79f63', trail: '#59504a', ink: '#302d29',
     halo: '#f3ead7', parkInk: '#3f5649', dot: '#3c3830', dotInk: '#fbf2dd',
     font: 'Noto Sans Regular', essentials: ['landmark', 'library'],
-    discovery: ['hospital', 'transit'], named: ['landmark'], minorZoom: 12.3,
+    discovery: ['hospital', 'transit'], minorZoom: 12.3,
     trailZoom: 13.1, placeZoom: 13.25, discoveryZoom: 15.25, roadLabelZoom: 13.15,
     neighborhoodZoom: 11.8, parkLabelZoom: 12,
   },
@@ -98,21 +100,43 @@ function labels(id, source, style, options) {
   };
 }
 
-function icons(id, mode, minzoom, group) {
+const category = ['get', 'category'];
+const categoryKey = ['case', ['in', category, ['literal', placeIconKeys]], category, kind];
+const placeKinds = Object.keys(categories);
+
+function icons(id, mode, minzoom, group, detailed, nameZoom) {
+  const s = styles[mode];
   return {
     id, type: 'symbol', source: 'places', minzoom, filter: inKinds(group),
     layout: {
-      'icon-image': ['concat', mode, '-', kind],
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 12, .72, 16, 1.04],
-      'icon-padding': mode === 'quiet' ? 13 : 8,
-      'symbol-sort-key': ['-', 1, ['get', 'confidence']],
+      'icon-image': ['concat', mode, '-places-', categoryKey],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 11, .76, 16, 1.06],
+      'icon-padding': detailed ? 6 : 13,
+      'symbol-sort-key': ['+', ['match', kind, 'hospital', 0, 'transit', 1, 'landmark', 2,
+        'library', 3, 'viewpoint', 4, 'recreation', 5, 6], ['-', 1, ['get', 'confidence']]],
+      'text-field': detailed ? ['step', ['zoom'], '', nameZoom, name] : '',
+      'text-font': [s.font],
+      'text-size': 10.5,
+      'text-anchor': 'top',
+      'text-offset': [0, 1.15],
+      'text-max-width': 12,
+      'text-padding': 3,
+      'text-optional': true,
     },
+    paint: {'text-color': s.ink, 'text-halo-color': s.halo, 'text-halo-width': 1.3},
   };
 }
 
-export function layers(mode) {
+export function layers(mode, density) {
   const s = styles[mode];
-  const detailedParks = mode === 'field' || mode === 'paper';
+  const detailed = density === 'detailed';
+  const detailedParks = detailed || mode === 'field' || mode === 'paper';
+  const parkLabels = labels('park-names', 'parks', s, {
+    minzoom: detailed ? Math.min(s.parkLabelZoom, 11.8) : s.parkLabelZoom,
+    size: detailedParks ? 12 : 11, color: s.parkInk,
+    filter: ['all', hasName, inKinds(Object.keys(geography.parks)),
+      ['>=', ['get', 'area'], detailedParks ? .000002 : .000006]],
+  });
   return [
     {id: 'background', type: 'background', paint: {'background-color': s.water}},
     area('land', s.land),
@@ -126,65 +150,37 @@ export function layers(mode) {
     area('parks', s.park),
     {id: 'park-outline', type: 'line', source: 'parks',
       paint: {'line-color': s.parkLine, 'line-width': detailedParks ? .85 : .4}},
-    line('minor', minorStreets, s.minor, width(mode === 'paper' ? .75 : .52, mode === 'paper' ? 2.8 : 5), s.minorZoom),
+    line('minor', minorStreets, s.minor, width(mode === 'paper' ? .75 : .52, mode === 'paper' ? 2.8 : 5), detailed ? Math.min(s.minorZoom, 11.65) : s.minorZoom),
     line('artery-casing', arteries, s.casing, width(1.15, 8), 11),
     line('artery-inner', arteries, s.major, width(.68, 6.4), 11),
     line('highway-casing', highways, s.casing, width(2, 11), 10),
     line('highway-inner', highways, s.highway, width(1.1, 8.2), 10),
-    line('trail', ['path', 'track', 'steps'], s.trail, width(.85, 2.5), s.trailZoom, [2.1, 1.6]),
-    line('footway', ['footway', 'cycleway'], s.trail, width(.55, 2), Math.max(s.trailZoom, 14), [2.1, 1.6]),
+    line('trail', ['path', 'track', 'steps'], s.trail, width(.85, 2.5), detailed ? Math.min(s.trailZoom, 12.5) : s.trailZoom, [2.1, 1.6]),
+    line('footway', ['footway', 'cycleway'], s.trail, width(.55, 2), detailed ? 13.75 : Math.max(s.trailZoom, 14), [2.1, 1.6]),
     labels('city-names', 'neighborhoods', s,
       {minzoom: 10, size: 18, spacing: .09, transform: 'uppercase', filter: ['==', kind, 'locality']}),
     labels('neighborhood-names', 'neighborhoods', s,
-      {minzoom: s.neighborhoodZoom, size: mode === 'night' || mode === 'coastal' ? 13 : 11,
+      {minzoom: detailed ? Math.min(s.neighborhoodZoom, 11.6) : s.neighborhoodZoom, size: mode === 'night' || mode === 'coastal' ? 13 : 11,
         spacing: .09, transform: 'uppercase', filter: ['==', kind, 'neighborhood']}),
-    labels('park-names', 'parks', s,
-      {minzoom: s.parkLabelZoom, size: detailedParks ? 13 : 11, color: s.parkInk,
-        filter: ['all', hasName, inKinds(['park', 'nature_reserve', 'recreation_ground', 'golf_course']),
-          ['>=', ['get', 'area'], detailedParks ? .000002 : .000006]]}),
+    {
+      ...parkLabels,
+      layout: {
+        ...parkLabels.layout,
+        'icon-image': detailed
+          ? ['step', ['zoom'], '', 13, ['concat', mode, '-parks-', kind]] : '',
+        'icon-size': .76, 'icon-optional': true, 'text-optional': true,
+        'text-anchor': detailed ? 'top' : 'center', 'text-offset': detailed ? [0, .92] : [0, 0],
+      },
+    },
     labels('street-names', 'roads', s,
-      {minzoom: s.roadLabelZoom, size: 10.5, placement: 'line',
+      {minzoom: detailed ? Math.min(s.roadLabelZoom, 12.45) : s.roadLabelZoom, size: 10.5, placement: 'line',
         filter: ['all', hasName, inKinds(arteries)]}),
-    icons('places-essential', mode, s.placeZoom, s.essentials),
-    icons('places-discovery', mode, s.discoveryZoom, s.discovery),
-    labels('place-names', 'places', s,
-      {minzoom: ['night', 'lofi', 'paper'].includes(mode) ? 15 : 14.1, size: 10,
-        filter: inKinds(s.named), anchor: 'top', offset: [0, 1.3]}),
+    labels('local-street-names', 'roads', s,
+      {minzoom: detailed ? 15.15 : 24, size: 10, placement: 'line',
+        filter: ['all', hasName, inKinds(minorStreets)]}),
+    icons('places-essential', mode, detailed ? 11.6 : s.placeZoom,
+      detailed ? placeKinds.filter((key) => key !== 'cafe') : s.essentials, detailed, 13.6),
+    icons('places-discovery', mode, detailed ? 13.1 : s.discoveryZoom,
+      detailed ? ['cafe'] : s.discovery, detailed, 14.6),
   ];
-}
-
-export function makeIcon(mode, category) {
-  const style = styles[mode];
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 44;
-  const ctx = canvas.getContext('2d');
-  ctx.beginPath();
-  if (mode === 'field') {
-    ctx.moveTo(22, 1); ctx.lineTo(43, 22); ctx.lineTo(22, 43); ctx.lineTo(1, 22); ctx.closePath();
-  } else if (mode === 'paper') {
-    ctx.roundRect(4, 4, 36, 36, 4);
-  } else {
-    ctx.arc(22, 22, 19, 0, 2 * Math.PI);
-  }
-  ctx.fillStyle = style.dot;
-  ctx.fill();
-  ctx.strokeStyle = style.halo;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  const paths = {
-    hospital: 'M22 13v18m-9-9h18',
-    transit: 'M15 13h14v15H15zm3 16-3 4m11-4 3 4M15 22h14',
-    library: 'M22 30V17m0 1q-6-4-11-2v12q6-2 11 2 5-4 11-2V16q-5-2-11 2',
-    recreation: 'M12 28h20m-16-1 3-12h6l3 12m-10-7h8',
-    landmark: 'M12 19l10-6 10 6zM15 29v-7m7 7v-7m7 7v-7m-17 9h20',
-    viewpoint: 'M11 28l8-13 5 8 3-5 6 10z',
-    cafe: 'M13 16h15v11q-7 6-15 0zm15 3h5q1 6-5 6m-16 7h19',
-  };
-  const path = new Path2D(paths[category]);
-  ctx.strokeStyle = style.dotInk;
-  ctx.lineWidth = category === 'hospital' ? 3.5 : 2.35;
-  ctx.lineJoin = ctx.lineCap = 'round';
-  ctx.stroke(path);
-  return ctx.getImageData(0, 0, 44, 44);
 }

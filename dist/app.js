@@ -1,4 +1,5 @@
-import {arteries, categories, highways, layers, makeIcon, minorStreets, styles, trails} from './styles.js';
+import {arteries, categories, highways, layers, minorStreets, styles, trails} from './styles.js';
+import {drawIcon, featureName, geography, placeIconKeys} from './icons.js';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -21,6 +22,70 @@ let regions;
 let activeRegion;
 let pendingRegion;
 let loadingRegion = false;
+const settings = document.querySelector('.map-settings');
+const densityControls = byId('density');
+const densityStorageKey = 'map-modes-detail-settings';
+const densityPrefs = readDensityPreferences();
+
+function readDensityPreferences() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(densityStorageKey) || '{}');
+    return Object.fromEntries(Object.keys(styles)
+      .filter((key) => ['minimal', 'detailed'].includes(stored?.[key]))
+      .map((key) => [key, stored[key]]));
+  } catch {
+    return {};
+  }
+}
+
+function mapDensity() {
+  return densityPrefs[mode] ?? (mode === 'quiet' ? 'minimal' : 'detailed');
+}
+
+function saveDensity(value) {
+  densityPrefs[mode] = value;
+  try {
+    localStorage.setItem(densityStorageKey, JSON.stringify(densityPrefs));
+  } catch {
+    // The active view still works when storage is disabled.
+  }
+  setMode(mode);
+}
+
+function showMapKey() {
+  const dialog = byId('map-key');
+  const keyGroups = byId('key-groups');
+  byId('key-style').textContent = styles[mode].label;
+  const groups = [
+    ['Places', [['places', placeIconKeys]]],
+    ['Parks and open space', [['parks', Object.keys(geography.parks)]]],
+    ['Roads and paths', [['roads', Object.keys(geography.roads)]]],
+    ['Developed land', [['urban', Object.keys(geography.urban)]]],
+    ['Neighborhoods and cities', [['neighborhoods', Object.keys(geography.neighborhoods)]]],
+    ['Land and water', ['land', 'water', 'depth'].map((key) => [key, [key]])],
+  ];
+  keyGroups.replaceChildren(...groups.map(([title, sections], index) => {
+    const section = document.createElement('details');
+    section.className = 'key-group';
+    section.open = index === 0;
+    const heading = document.createElement('summary');
+    heading.textContent = title;
+    const list = document.createElement('ul');
+    for (const [group, keys] of sections) {
+      for (const key of [...keys].sort((a, b) => featureName(a).localeCompare(featureName(b)))) {
+        const item = document.createElement('li');
+        const icon = drawIcon(mode, key, styles[mode], group);
+        icon.setAttribute('aria-hidden', 'true');
+        item.append(icon, key === 'depth' ? 'Water depth' : featureName(key));
+        list.append(item);
+      }
+    }
+    section.append(heading, list);
+    return section;
+  }));
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
 
 async function loadData(region, layer, signal) {
   const folder = region === 'sf' ? '' : `${region}/`;
@@ -48,7 +113,7 @@ function updatePlaceIndex(data) {
   places = data.places.features.map((feature) => ({
     ...feature,
     searchName: normalize(feature.properties.name),
-    searchCategory: normalize(categories[feature.properties.kind]),
+    searchCategory: normalize(`${categories[feature.properties.kind]} ${featureName(feature.properties.category ?? feature.properties.kind)}`),
   }));
 }
 
@@ -159,6 +224,11 @@ function setMode(next) {
   const s = styles[mode];
   mapArea.dataset.style = mode;
   byId('mode-label').textContent = `${s.label} map`;
+  byId('density-style').textContent = s.label;
+  const detail = mapDensity();
+  for (const choice of densityControls.querySelectorAll('input')) {
+    choice.checked = choice.value === detail;
+  }
   const entries = ['field', 'paper'].includes(mode)
     ? [['Parks and open space', s.park, true], ['Paths', s.trail]]
     : [['Main roads', ['night', 'coastal', 'lofi'].includes(mode) ? s.highway : s.casing], ['Parks', s.park, true]];
@@ -173,7 +243,7 @@ function setMode(next) {
   }));
   if (!ready) return;
 
-  for (const layer of layers(mode)) {
+  for (const layer of layers(mode, detail)) {
     const {id, minzoom, filter, paint, layout} = layer;
     if (minzoom !== undefined) map.setLayerZoomRange(id, minzoom, 24);
     if (filter) map.setFilter(id, filter);
@@ -186,16 +256,16 @@ function setMode(next) {
   }
 }
 
-function showPlace(feature) {
+function showPlace(feature, position = feature.geometry.coordinates) {
   popup?.remove();
   const content = document.createElement('div');
   const title = document.createElement('strong');
   title.textContent = feature.properties.name;
   const details = document.createElement('p');
-  details.textContent = categories[feature.properties.kind];
+  details.textContent = featureName(feature.properties.category ?? feature.properties.kind);
   content.append(title, details);
   popup = new maplibregl.Popup({offset: 10, focusAfterOpen: false})
-    .setLngLat(feature.geometry.coordinates)
+    .setLngLat(position)
     .setDOMContent(content)
     .addTo(map);
 }
@@ -232,7 +302,7 @@ function updateSearch() {
     const label = document.createElement('span');
     label.textContent = place.properties.name;
     const category = document.createElement('small');
-    category.textContent = categories[place.properties.kind];
+    category.textContent = featureName(place.properties.category ?? place.properties.kind);
     button.append(label, category);
     button.addEventListener('click', () => selectSearchResult(place));
     return button;
@@ -317,6 +387,20 @@ async function start() {
   addPaperGrain();
   setMode(mode);
   picker.addEventListener('change', (event) => setMode(event.target.value));
+  densityControls.addEventListener('change', (event) => saveDensity(event.target.value));
+  byId('show-map-key').addEventListener('click', showMapKey);
+  byId('map-key-button').addEventListener('click', showMapKey);
+  document.addEventListener('pointerdown', (event) => {
+    if (settings.open && !settings.contains(event.target) && !event.target.closest('#map-key')) {
+      settings.open = false;
+    }
+  });
+  settings.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && settings.open) {
+      settings.open = false;
+      settings.querySelector('summary').focus();
+    }
+  });
 
   const response = await fetch('data/regions.json');
   if (!response.ok) throw new Error('City index is unavailable');
@@ -346,22 +430,32 @@ async function start() {
   map.touchZoomRotate.disableRotation();
 
   map.once('load', () => {
-    for (const key of Object.keys(styles)) {
-      for (const category of Object.keys(categories)) {
-        map.addImage(`${key}-${category}`, makeIcon(key, category), {pixelRatio: 2});
+    for (const [key, style] of Object.entries(styles)) {
+      for (const [group, keys] of [['places', placeIconKeys], ['parks', Object.keys(geography.parks)]]) {
+        for (const symbol of keys) {
+          const canvas = drawIcon(key, symbol, style, group);
+          const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+          map.addImage(`${key}-${group}-${symbol}`, pixels, {pixelRatio: 2});
+        }
       }
     }
     map.removeLayer('background');
-    for (const layer of layers(mode)) map.addLayer(layer);
+    for (const layer of layers(mode, mapDensity())) map.addLayer(layer);
 
     map.on('click', (event) => {
       if (loadingRegion) return;
       const hits = map.queryRenderedFeatures(event.point, {layers: pointLayers});
-      if (hits[0]) showPlace(hits[0]);
+      if (hits[0]) {
+        showPlace(hits[0]);
+      } else if (mapDensity() === 'detailed') {
+        const park = map.queryRenderedFeatures(event.point, {layers: ['park-names']})[0];
+        if (park) showPlace(park, event.lngLat);
+      }
     });
     map.on('mousemove', (event) => {
-      const hits = map.queryRenderedFeatures(event.point, {layers: pointLayers});
-      map.getCanvas().style.cursor = hits.length ? 'pointer' : '';
+      const interactive = mapDensity() === 'detailed' ? [...pointLayers, 'park-names'] : pointLayers;
+      const hits = map.queryRenderedFeatures(event.point, {layers: interactive});
+      map.getCanvas().style.cursor = !loadingRegion && hits.length ? 'pointer' : '';
     });
     ready = true;
     search.disabled = false;
