@@ -32,7 +32,14 @@
       37.776
     ],
     "group": "Bay Area",
-    "optionLabel": "San Francisco"
+    "optionLabel": "San Francisco",
+    "local": {
+      "caption": "Golden amber",
+      "accent": "#a66c17",
+      "water": "#b8cad7",
+      "land": "#fbefce",
+      "park": "#e8d596"
+    }
   },
   "oakland": {
     "name": "Oakland, CA",
@@ -67,7 +74,14 @@
     "areaTitleCenter": [
       -122.2708,
       37.8044
-    ]
+    ],
+    "local": {
+      "caption": "Oak woodland",
+      "accent": "#326343",
+      "water": "#8bacb3",
+      "land": "#edebcf",
+      "park": "#bfd09e"
+    }
   },
   "sunnyvale": {
     "name": "Sunnyvale, CA",
@@ -102,7 +116,14 @@
     "areaTitleCenter": [
       -122.0363,
       37.3683
-    ]
+    ],
+    "local": {
+      "caption": "Orchard peach",
+      "accent": "#ac5529",
+      "water": "#bad1cf",
+      "land": "#f9e2c9",
+      "park": "#dcd6a9"
+    }
   },
   "mountain-view": {
     "name": "Mountain View, CA",
@@ -136,7 +157,14 @@
     "areaTitleCenter": [
       -122.0838,
       37.3947
-    ]
+    ],
+    "local": {
+      "caption": "Foothill violet",
+      "accent": "#614d8d",
+      "water": "#bfbfda",
+      "land": "#eee8f8",
+      "park": "#d3cce9"
+    }
   },
   "palo-alto": {
     "name": "Palo Alto, CA",
@@ -171,7 +199,14 @@
     "areaTitleCenter": [
       -122.1608,
       37.4435
-    ]
+    ],
+    "local": {
+      "caption": "Redwood and cream",
+      "accent": "#795137",
+      "water": "#b6c8cc",
+      "land": "#f4e6d0",
+      "park": "#bdd1ba"
+    }
   },
   "fremont": {
     "name": "Fremont, CA",
@@ -205,7 +240,14 @@
     "areaTitleCenter": [
       -121.986,
       37.5483
-    ]
+    ],
+    "local": {
+      "caption": "Mission Peak sage",
+      "accent": "#547247",
+      "water": "#c1d4c5",
+      "land": "#edf0d8",
+      "park": "#cad9ad"
+    }
   },
   "newark": {
     "name": "Newark, CA",
@@ -238,7 +280,14 @@
     "areaTitleCenter": [
       -122.0402,
       37.5297
-    ]
+    ],
+    "local": {
+      "caption": "Salt marsh teal",
+      "accent": "#326769",
+      "water": "#a5cbd1",
+      "land": "#e4f0ed",
+      "park": "#b5d8ce"
+    }
   },
   "union-city": {
     "name": "Union City, CA",
@@ -272,7 +321,14 @@
     "areaTitleCenter": [
       -122.0191,
       37.59
-    ]
+    ],
+    "local": {
+      "caption": "Warm clay",
+      "accent": "#995331",
+      "water": "#adc6ce",
+      "land": "#f6e8db",
+      "park": "#d3d3ac"
+    }
   },
   "san-jose": {
     "name": "San Jose, CA",
@@ -307,7 +363,14 @@
     "areaTitleCenter": [
       -121.8948,
       37.3353
-    ]
+    ],
+    "local": {
+      "caption": "Teal and lavender",
+      "accent": "#146068",
+      "water": "#b6c0df",
+      "land": "#ebedf7",
+      "park": "#c5d9d5"
+    }
   },
   "nyc": {
     "name": "New York City, NY",
@@ -338,7 +401,15 @@
       "The Bronx",
       "Staten Island"
     ],
-    "group": "Other cities"
+    "group": "Other cities",
+    "local": {
+      "caption": "City flag navy and orange",
+      "accent": "#af511e",
+      "water": "#a8b9da",
+      "land": "#fbf0e4",
+      "park": "#d2dcf0",
+      "ink": "#173865"
+    }
   },
   "bentonville": {
     "name": "Bentonville, AR",
@@ -368,6 +439,63 @@
       "Rogers",
       "Pea Ridge"
     ],
-    "group": "Other cities"
+    "group": "Other cities",
+    "local": {
+      "caption": "Razorback cardinal",
+      "accent": "#a41f35",
+      "water": "#cbd4df",
+      "land": "#f9e8ea",
+      "park": "#e7b9c3",
+      "ink": "#592438"
+    }
+  },
+  "buffalo-niagara": {
+    "name": "Buffalo\u2013Niagara, NY",
+    "optionLabel": "Buffalo\u2013Niagara, NY",
+    "group": "Other cities",
+    "bounds": [
+      -79.176,
+      42.776,
+      -78.686,
+      43.196
+    ],
+    "center": [
+      -78.961,
+      42.987
+    ],
+    "zoom": [
+      10.5,
+      11.25
+    ],
+    "minZoom": 9.15,
+    "preview": [
+      -79.07,
+      42.875,
+      -78.84,
+      43.068
+    ],
+    "areaNames": [
+      "Buffalo",
+      "Niagara Falls",
+      "North Tonawanda",
+      "Tonawanda",
+      "Grand Island",
+      "Kenmore",
+      "Lewiston"
+    ],
+    "local": {
+      "caption": "Buffalo royal blue and white",
+      "accent": "#174ca4",
+      "water": "#658dd2",
+      "land": "#f8fbff",
+      "park": "#d2e3fc",
+      "ink": "#183b76"
+    },
+    "overview": [
+      -79.065,
+      42.884,
+      -78.873,
+      43.088
+    ]
   }
 }

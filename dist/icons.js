@@ -89,6 +89,7 @@ export const geography = {
 
 const treatments = {
   quiet: {shape: 'circle', width: 1.25, border: .8},
+  local: {shape: 'badge', width: 1.45, border: .95},
   night: {shape: 'ticket', width: 1.35, border: .9},
   field: {shape: 'diamond', width: 1.25, border: .9},
   coastal: {shape: 'shield', width: 1.55, border: 1.15},
@@ -99,6 +100,7 @@ const treatments = {
 };
 
 const frames = {
+  badge: 'M8 2h8q6 0 6 6v5q0 6-10 9-10-3-10-9V8q0-6 6-6z',
   ticket: 'M7 2h10l5 5v10l-5 5H7l-5-5V7z',
   diamond: 'M12 1.6l10.4 10.4L12 22.4 1.6 12z',
   shield: 'M4 3h16l1.5 4v7q-1 5-9.5 8-8.5-3-9.5-8V7z',

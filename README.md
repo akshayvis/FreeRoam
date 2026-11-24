@@ -6,8 +6,8 @@ Map Modes is an interactive city map built on [Overture Maps](https://overturema
 
 ## Explore the map
 
-- **Cities** — San Francisco, Oakland, Sunnyvale, Mountain View, Palo Alto, Fremont, Newark, Union City, San Jose, New York City, and Bentonville, Arkansas. Each city has a shareable URL, such as [New York City](https://map-modes-sf.beamingchasm.chatgpt.site/?city=nyc).
-- **Styles** — Classic, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, Lo-fi, and Paper. Switching styles preserves the current center and zoom. The **Map key** explains each style’s symbols.
+- **Cities** — San Francisco, Oakland, Sunnyvale, Mountain View, Palo Alto, Fremont, Newark, Union City, San Jose, New York City, Bentonville, and [Buffalo–Niagara](https://map-modes-sf.beamingchasm.chatgpt.site/?city=buffalo-niagara). Each city has a shareable URL, such as [New York City](https://map-modes-sf.beamingchasm.chatgpt.site/?city=nyc).
+- **Styles** — Classic, Local, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, Lo-fi, and Paper. Switching styles preserves the current center and zoom. The **Map key** explains each style’s symbols. Local changes with the city, from golden amber in San Francisco to royal blue and white in Buffalo–Niagara.
 - **Detail** — Open **Settings → Map detail** to choose **Minimal** or **Detailed** for any style. Classic starts in Minimal. Each style’s preference is saved in your browser.
 - **Places** — Select an icon to see its name and category, or search the selected city by place name or category.
 
@@ -25,7 +25,7 @@ Open [localhost:8726](http://localhost:8726/) in a modern browser. The checked-i
 
 The app uses regional extracts of Overture’s `2026-11-18.0` release. Transportation classes control street styling, place categories determine icons, and division polygons supply area boundaries. Coastal depth shading uses Overture bathymetry where available.
 
-Each city loads its own compressed GeoJSON on demand. The San Francisco extract is about 1.7 MB and New York City is about 11.3 MB. Coverage follows regional bounding boxes, so some extracts include nearby cities. Place search covers selected categories and reflects the source snapshot. The app focuses on 2D exploration and place discovery.
+Each city loads its own compressed GeoJSON on demand. San Francisco is about 1.7 MB compressed, Buffalo–Niagara is 3.2 MB, and New York City is about 11.3 MB. Coverage follows regional bounding boxes. Buffalo–Niagara covers the Buffalo to Niagara Falls corridor, including nearby communities on both sides of the river. Place search covers selected categories and reflects the source snapshot. The app focuses on 2D exploration and place discovery.
 
 ### Regenerate an extract
 

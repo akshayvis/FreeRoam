@@ -1,5 +1,5 @@
-import {arteries, categories, highways, layers, minorStreets, styles, trails} from './styles.js?v=bay-cities';
-import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=bay-cities';
+import {arteries, categories, highways, layers, minorStreets, styleFor, styles, trails} from './styles.js?v=local-palettes';
+import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=local-palettes';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -8,6 +8,15 @@ const status = byId('map-status');
 const mapArea = document.querySelector('.map-area');
 const city = byId('city');
 const startZoom = (region) => region.zoom[mapArea.clientWidth < 590 ? 0 : 1];
+
+function overviewOptions(region) {
+  return {padding: {top: 72, bottom: 54, left: 26, right: 26}, maxZoom: startZoom(region)};
+}
+
+function cityCamera(region) {
+  const overview = region.overview && map.cameraForBounds(region.overview, overviewOptions(region));
+  return overview || {center: region.center, zoom: startZoom(region)};
+}
 const picker = document.querySelector('.style-picker');
 const pointLayers = ['places-essential', 'places-discovery'];
 const sourceNames = ['land', 'water', 'urban', 'roads', 'parks', 'neighborhoods', 'places', 'depth', 'districts'];
@@ -22,6 +31,8 @@ let regions;
 let activeRegion;
 let pendingRegion;
 let loadingRegion = false;
+let localIconRegion;
+const localPalette = () => regions?.[activeRegion]?.local;
 const settings = document.querySelector('.map-settings');
 const densityControls = byId('density');
 const densityStorageKey = 'map-modes-detail-settings';
@@ -55,7 +66,8 @@ function saveDensity(value) {
 function showMapKey() {
   const dialog = byId('map-key');
   const keyGroups = byId('key-groups');
-  byId('key-style').textContent = styles[mode].label;
+  const style = styleFor(mode, localPalette());
+  byId('key-style').textContent = mode === 'local' ? `Local · ${style.caption}` : style.label;
   const groups = [
     ['Places', [['places', placeIconKeys]]],
     ['Parks and open space', [['parks', Object.keys(geography.parks)]]],
@@ -75,7 +87,7 @@ function showMapKey() {
     for (const [group, keys] of sections) {
       for (const key of [...keys].sort((a, b) => featureName(a).localeCompare(featureName(b)))) {
         const item = document.createElement('li');
-        const icon = drawIcon(mode, key, styles[mode], group);
+        const icon = drawIcon(mode, key, style, group);
         icon.setAttribute('aria-hidden', 'true');
         item.append(icon, key === 'depth' ? 'Water depth' : featureName(key));
         list.append(item);
@@ -153,6 +165,8 @@ function describeRegion(region) {
   city.value = region;
   document.title = `Map Modes · ${name}`;
   mapArea.setAttribute('aria-label', `Interactive map of ${name}`);
+  const localOption = picker.querySelector('[data-preview="local"]').closest('.style-option');
+  localOption.querySelector('small').textContent = styleFor('local', regions[region].local).caption;
 }
 
 async function switchRegion(next) {
@@ -183,10 +197,12 @@ async function switchRegion(next) {
     registerAreaTitles(data['area-titles']);
     for (const [id, features] of Object.entries(data)) map.getSource(id).setData(features);
     map.setMaxBounds(null);
-    map.jumpTo({center: region.center, zoom: startZoom(region)});
+    map.setMinZoom(region.minZoom ?? 11.3);
+    map.jumpTo(cityCamera(region));
     map.setMaxBounds(region.bounds);
     activeRegion = next;
     describeRegion(next);
+    if (mode === 'local') setMode(mode);
     const url = new URL(location.href);
     if (next === 'sf') url.searchParams.delete('city');
     else url.searchParams.set('city', next);
@@ -251,11 +267,30 @@ function addPaperGrain() {
   mapArea.style.setProperty('--map-grain', `url(${texture.toDataURL()})`);
 }
 
+function registerIconSet(key, style) {
+  for (const [group, keys] of [['places', placeIconKeys], ['parks', Object.keys(geography.parks)]]) {
+    for (const symbol of keys) {
+      const id = `${key}-${group}-${symbol}`;
+      const canvas = drawIcon(key, symbol, style, group);
+      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+      if (map.hasImage(id)) map.updateImage(id, pixels);
+      else map.addImage(id, pixels, {pixelRatio: 2});
+    }
+  }
+}
+
+function refreshLocalIcons(style) {
+  if (localIconRegion === activeRegion) return;
+  registerIconSet('local', style);
+  localIconRegion = activeRegion;
+}
+
 function setMode(next) {
   mode = next;
-  const s = styles[mode];
+  const s = styleFor(mode, localPalette());
   mapArea.dataset.style = mode;
-  byId('mode-label').textContent = `${s.label} map`;
+  mapArea.style.backgroundColor = s.water;
+  byId('mode-label').textContent = mode === 'local' ? `Local · ${s.caption}` : `${s.label} map`;
   byId('density-style').textContent = s.label;
   const detail = mapDensity();
   for (const choice of densityControls.querySelectorAll('input')) {
@@ -263,7 +298,7 @@ function setMode(next) {
   }
   const entries = ['field', 'paper'].includes(mode)
     ? [['Parks and open space', s.park, true], ['Paths', s.trail]]
-    : [['Main roads', ['night', 'coastal', 'lofi', 'sanandreas', 'spider'].includes(mode) ? s.highway : s.casing],
+    : [['Main roads', ['local', 'night', 'coastal', 'lofi', 'sanandreas', 'spider'].includes(mode) ? s.highway : s.casing],
       mode === 'spider' ? ['Districts', '#8d6db1', true] : ['Parks', s.park, true]];
 
   byId('map-legend').replaceChildren(...entries.map(([name, color, area]) => {
@@ -276,7 +311,8 @@ function setMode(next) {
   }));
   if (!ready) return;
 
-  for (const layer of layers(mode, detail)) {
+  if (mode === 'local') refreshLocalIcons(s);
+  for (const layer of layers(mode, detail, localPalette())) {
     const {id, minzoom, filter, paint, layout} = layer;
     if (minzoom !== undefined) map.setLayerZoomRange(id, minzoom, 24);
     if (filter) map.setFilter(id, filter);
@@ -375,7 +411,7 @@ function drawPreviews(data, bounds) {
 
   for (const canvas of document.querySelectorAll('[data-preview]')) {
     const theme = canvas.dataset.preview;
-    const s = styles[theme];
+    const s = styleFor(theme, localPalette());
     const ctx = canvas.getContext('2d');
     const project = ([x, y]) => [(x - west) / (east - west) * canvas.width,
       (north - y) / (north - south) * canvas.height];
@@ -436,7 +472,7 @@ async function start() {
     }
   });
 
-  const response = await fetch('data/regions.json?v=bay-cities');
+  const response = await fetch('data/regions.json?v=local-palettes');
   if (!response.ok) throw new Error('City index is unavailable');
   regions = await response.json();
   const cityGroups = new Map();
@@ -458,7 +494,9 @@ async function start() {
   updatePlaceIndex(data);
 
   map = new maplibregl.Map({
-    container: 'map', center: region.center, zoom: startZoom(region), minZoom: 11.3, maxZoom: 18,
+    container: 'map', center: region.center, zoom: startZoom(region),
+    ...(region.overview ? {bounds: region.overview, fitBoundsOptions: overviewOptions(region)} : {}),
+    minZoom: region.minZoom ?? 11.3, maxZoom: 18,
     maxBounds: region.bounds, renderWorldCopies: false, attributionControl: false,
     dragRotate: false, pitchWithRotate: false, touchPitch: false,
     style: {
@@ -467,24 +505,19 @@ async function start() {
       sources: Object.fromEntries(Object.keys(data).map((id) => [id, {
         type: 'geojson', data: data[id], maxzoom: 16, tolerance: id === 'roads' ? .6 : .35,
       }])),
-      layers: [{id: 'background', type: 'background', paint: {'background-color': styles[mode].water}}],
+      layers: [{id: 'background', type: 'background', paint: {'background-color': styleFor(mode, localPalette()).water}}],
     },
   });
   map.touchZoomRotate.disableRotation();
 
   map.once('load', () => {
     for (const [key, style] of Object.entries(styles)) {
-      for (const [group, keys] of [['places', placeIconKeys], ['parks', Object.keys(geography.parks)]]) {
-        for (const symbol of keys) {
-          const canvas = drawIcon(key, symbol, style, group);
-          const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
-          map.addImage(`${key}-${group}-${symbol}`, pixels, {pixelRatio: 2});
-        }
-      }
+      if (key !== 'local') registerIconSet(key, style);
     }
+    if (mode === 'local') refreshLocalIcons(styleFor(mode, localPalette()));
     registerAreaTitles(data['area-titles']);
     map.removeLayer('background');
-    for (const layer of layers(mode, mapDensity())) map.addLayer(layer);
+    for (const layer of layers(mode, mapDensity(), localPalette())) map.addLayer(layer);
 
     map.on('click', (event) => {
       if (loadingRegion) return;
@@ -541,7 +574,7 @@ async function start() {
   byId('zoom-out').addEventListener('click', () => map.zoomOut());
   byId('reset').addEventListener('click', () => {
     const region = regions[activeRegion];
-    map.easeTo({center: region.center, zoom: startZoom(region)});
+    map.easeTo(cityCamera(region));
   });
 }
 

@@ -1,4 +1,4 @@
-import {geography, placeIconKeys} from './icons.js?v=bay-cities';
+import {geography, placeIconKeys} from './icons.js?v=local-palettes';
 
 export const styles = {
   quiet: {
@@ -9,6 +9,15 @@ export const styles = {
     essentials: ['hospital', 'transit'], discovery: ['library', 'recreation', 'landmark'],
     minorZoom: 12, trailZoom: 14.2, placeZoom: 11.7, discoveryZoom: 14.7,
     roadLabelZoom: 13.7, neighborhoodZoom: 11.7, parkLabelZoom: 11.7,
+  },
+  local: {
+    label: 'Local', caption: 'Colors for this city', water: '#b8cad7', land: '#fbefce', park: '#e8d596',
+    parkLine: '#c6ac72', minor: '#fff8e7', major: '#fff9e8', casing: '#c7a779',
+    highway: '#a66c17', trail: '#8f6a37', ink: '#3e3429', halo: '#fcf2d7',
+    parkInk: '#57462a', dot: '#a66c17', dotInk: '#ffffff', font: 'Noto Sans Bold',
+    essentials: ['hospital', 'transit', 'landmark'], discovery: ['library', 'viewpoint'],
+    minorZoom: 11.8, trailZoom: 13.4, placeZoom: 11.7, discoveryZoom: 14.5,
+    roadLabelZoom: 13.25, neighborhoodZoom: 11.6, parkLabelZoom: 12.1,
   },
   night: {
     label: 'Night Drive', caption: 'Neon night', water: '#0d1935', land: '#192a3b', park: '#234449',
@@ -79,6 +88,33 @@ export const styles = {
   },
 };
 
+function blend(base, accent, weight) {
+  const channels = [1, 3, 5].map((index) => {
+    const a = Number.parseInt(base.slice(index, index + 2), 16);
+    const b = Number.parseInt(accent.slice(index, index + 2), 16);
+    return Math.round(a * (1 - weight) + b * weight).toString(16).padStart(2, '0');
+  });
+  return `#${channels.join('')}`;
+}
+
+export function styleFor(mode, palette) {
+  const style = styles[mode];
+  if (mode !== 'local' || !palette) return style;
+  const {caption, accent, land, water, park} = palette;
+  const ink = palette.ink ?? blend('#232627', accent, .30);
+  return {...style, caption, land, water, park, ink,
+    parkLine: blend(park, accent, .30),
+    minor: blend(land, '#ffffff', .67),
+    major: blend(land, '#ffffff', .89),
+    casing: blend(land, accent, .40),
+    highway: accent,
+    trail: blend(park, ink, .61),
+    halo: blend(land, '#ffffff', .24),
+    parkInk: blend(ink, accent, .15),
+    dot: accent,
+  };
+}
+
 export const categories = {
   hospital: 'Hospital', transit: 'Transit', library: 'Library', recreation: 'Playground',
   landmark: 'Landmark or museum', viewpoint: 'Viewpoint or beach', cafe: 'Café',
@@ -122,8 +158,7 @@ const category = ['get', 'category'];
 const categoryKey = ['case', ['in', category, ['literal', placeIconKeys]], category, kind];
 const placeKinds = Object.keys(categories);
 
-function icons(id, mode, minzoom, group, detailed, nameZoom) {
-  const s = styles[mode];
+function icons(id, mode, s, minzoom, group, detailed, nameZoom) {
   return {
     id, type: 'symbol', source: 'places', minzoom, filter: inKinds(group),
     layout: {
@@ -145,8 +180,8 @@ function icons(id, mode, minzoom, group, detailed, nameZoom) {
   };
 }
 
-export function layers(mode, density) {
-  const s = styles[mode];
+export function layers(mode, density, palette) {
+  const s = styleFor(mode, palette);
   const detailed = density === 'detailed';
   const frontier = mode === 'field';
   const districts = mode === 'spider';
@@ -181,14 +216,14 @@ export function layers(mode, density) {
     {id: 'park-outline', type: 'line', source: 'parks',
       paint: {'line-color': s.parkLine, 'line-width': detailedParks ? .85 : .4}},
     line('minor', minorStreets, s.minor, width(mode === 'paper' ? .75 : .52, mode === 'paper' ? 2.8 : 5), detailed ? Math.min(s.minorZoom, 11.65) : s.minorZoom),
-    line('artery-casing', arteries, s.casing, width(1.15, 8), 11),
-    line('artery-inner', arteries, s.major, width(.68, 6.4), 11),
-    line('highway-casing', highways, s.casing, width(2, 11), 10),
-    line('highway-inner', highways, s.highway, width(1.1, 8.2), 10),
+    line('artery-casing', arteries, s.casing, width(1.15, 8), 9.3),
+    line('artery-inner', arteries, s.major, width(.68, 6.4), 9.3),
+    line('highway-casing', highways, s.casing, width(2, 11), 9.1),
+    line('highway-inner', highways, s.highway, width(1.1, 8.2), 9.1),
     line('trail', ['path', 'track', 'steps'], s.trail, width(.85, 2.5), detailed ? Math.min(s.trailZoom, 12.5) : s.trailZoom, [2.1, 1.6]),
     line('footway', ['footway', 'cycleway'], s.trail, width(.55, 2), detailed ? 13.75 : Math.max(s.trailZoom, 14), [2.1, 1.6]),
     labels('city-names', 'neighborhoods', s,
-      {minzoom: 10, size: 18, spacing: .09, transform: 'uppercase', filter: inKinds(frontier ? [] : ['locality'])}),
+      {minzoom: 11, size: 18, spacing: .09, transform: 'uppercase', filter: inKinds(frontier || mode === 'local' ? [] : ['locality'])}),
     labels('neighborhood-names', 'neighborhoods', s,
       {minzoom: detailed ? Math.min(s.neighborhoodZoom, 11.6) : s.neighborhoodZoom, size: ['night', 'coastal', 'sanandreas', 'spider'].includes(mode) ? 13 : frontier ? 12 : 11,
         spacing: frontier ? .16 : .09, transform: 'uppercase', filter: ['==', kind, 'neighborhood']}),
@@ -208,13 +243,19 @@ export function layers(mode, density) {
     labels('local-street-names', 'roads', s,
       {minzoom: detailed ? 15.15 : 24, size: 10, placement: 'line',
         filter: ['all', hasName, inKinds(minorStreets)]}),
-    icons('places-essential', mode, detailed ? (frontier ? 12.5 : 11.6) : s.placeZoom,
+    icons('places-essential', mode, s, detailed ? (frontier ? 12.5 : 11.6) : s.placeZoom,
       detailed ? placeKinds.filter((key) => key !== 'cafe') : s.essentials, detailed, 13.6),
-    icons('places-discovery', mode, detailed ? 13.1 : s.discoveryZoom,
+    icons('places-discovery', mode, s, detailed ? 13.1 : s.discoveryZoom,
       detailed ? ['cafe'] : s.discovery, detailed, 14.6),
-    {id: 'area-titles', type: 'symbol', source: 'area-titles', minzoom: 11,
+    {id: 'area-titles', type: 'symbol', source: 'area-titles', minzoom: 9.1,
       layout: {'icon-image': frontier ? ['get', 'sprite'] : '',
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 11, .65, 12.5, 1, 15, 1.1],
-        'icon-padding': 10, 'icon-allow-overlap': true, 'symbol-sort-key': ['get', 'order']}},
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 10, .55, 11, .65, 12.5, 1, 15, 1.1],
+        'icon-padding': 10, 'icon-allow-overlap': true, 'symbol-sort-key': ['get', 'order'],
+        'text-field': frontier ? '' : ['step', ['zoom'],
+          ['case', ['<', ['get', 'order'], 2], name, ''], 11, mode === 'local' ? name : ''],
+        'text-font': [s.font], 'text-transform': 'uppercase', 'text-letter-spacing': .12,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 10, 13, 13, 17],
+        'text-padding': 8},
+      paint: {'text-color': s.ink, 'text-halo-color': s.halo, 'text-halo-width': 1.6}},
   ];
 }
