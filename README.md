@@ -1,40 +1,48 @@
 # Map Modes
 
-Map Modes lets you restyle a real city and choose which details stand out, with full place names one tap away.
+**Map Modes lets you explore real cities in eight map styles and choose how much detail you see.**
 
-I chose this because a map can tell you too much at once. Classic is the neutral everyday style. Night Drive keeps the neon street grid, Lo-fi uses soft colors, and Paper uses fine ink and grain. The game-inspired styles use the game names directly in the picker. GTA 6 uses a coastal daylight palette. GTA: San Andreas draws on the high contrast, deep blue water, and blocky markers of its era. Red Dead Redemption 2 combines a parchment background, dashed boundaries, and bold serif area titles. Spider-Man uses violet district shading and angular icons. All use original cartography and keep the current view when you switch.
+[Open the live app](https://map-modes-sf.beamingchasm.chatgpt.site/) · [Download the map extracts](https://map-modes-sf.beamingchasm.chatgpt.site/data/about.html)
 
-Open **Settings → Map detail** to choose Minimal or Detailed for the current style. Classic defaults to Minimal, and the other seven default to Detailed. Minimal shows selected place icons with tap-to-reveal names. Detailed brings more categories, paths, and street names into view and can show place names at closer zooms. The browser remembers each style’s setting across reloads and city changes, including preferences set when Classic was called Quiet.
+I built this because everyday maps can show more information than I need at a glance. In **Classic + Minimal**, a hospital appears as an icon and its name is one click away. The other styles let you explore the same streets with different colors, symbols, and priorities.
 
-The **Map key** shows place and geographic symbols in the current style. Places use their Overture category pictogram with a kind fallback. Named parks can also use icons in Detailed. Roads, land use, and water retain line or area geometry on the map. The same icon sets work across cities.
+## Try it
 
-Use the city picker for San Francisco, Oakland, Sunnyvale, Mountain View, Palo Alto, Fremont, Newark, Union City, San Jose, New York City, and Bentonville. A city switch starts at the new city's center and keeps the selected style. The URL can link straight to [New York City](https://map-modes-sf.beamingchasm.chatgpt.site/?city=nyc) or [Bentonville](https://map-modes-sf.beamingchasm.chatgpt.site/?city=bentonville).
+1. Open the app in San Francisco. Select a hospital icon in **Classic** to reveal its name and category.
+2. Switch to **GTA 6** or **Red Dead Redemption 2**. The map keeps its current center and zoom.
+3. Open **Settings → Map detail** to switch that style between **Minimal** and **Detailed**. Classic defaults to Minimal. The other styles default to Detailed. Each preference is saved in the browser.
+4. Switch to [New York City](https://map-modes-sf.beamingchasm.chatgpt.site/?city=nyc) and select **Spider-Man** for violet district shading. Try searching for **Computer History Museum** in [Mountain View](https://map-modes-sf.beamingchasm.chatgpt.site/?city=mountain-view).
 
-## Run locally
+**Eight styles** — Classic, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, Lo-fi, and Paper. The **Map key** shows each style’s original icons and geographic symbols.
 
-The app is static, with MapLibre GL JS 5.24.0 and its glyphs bundled. Serve `dist/` over HTTP.
+**Eleven cities** — San Francisco, Oakland, Sunnyvale, Mountain View, Palo Alto, Fremont, Newark, Union City, San Jose, New York City, and Bentonville. The city picker loads the selected city and keeps your style. Links with `?city=` open directly to that city.
+
+## Run and host
+
+The production app is hosted on **ChatGPT Sites** as a static site. The `dist/` directory contains the HTML, CSS, JavaScript, bundled MapLibre GL JS and fonts, and compressed map data. Map rendering and place search run in the browser. A local preview needs Python and a modern browser.
 
 ```sh
 python3 -m http.server 8726 --directory dist
 ```
 
-Open http://localhost:8726/. Try changing styles at the same zoom, then change cities and search for a landmark. In Classic, click a hospital icon to reveal the name.
+Open [localhost:8726](http://localhost:8726/). To deploy elsewhere, serve `dist/` as the publish directory. The files are ready to serve on hosts such as [Render Static Sites](https://render.com/docs/static-sites).
 
-## Reproduce the data
+## Reproduce the Overture data
+
+The repo includes the gzipped GeoJSON used by the app. Regenerate an extract with DuckDB. The script needs internet access to download DuckDB extensions and read public Overture files.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install 'duckdb==1.4.4'
-.venv/bin/python scripts/extract.py
+.venv/bin/python scripts/extract.py --region mountain-view
 ```
 
-The extractor queries the Overture STAC file index for the pinned `2026-11-18.0` release, reads intersecting GeoParquet files from public S3, and writes gzipped GeoJSON under `dist/data/`. The [region configuration](dist/data/regions.json) defines the extraction bounds and opening map views. Pass `--region nyc` or `--layer roads` to narrow the extraction. Both flags can be repeated. Extraction requires network access for the public data and DuckDB extensions.
+The [extraction script](scripts/extract.py) uses Overture’s STAC index to find the GeoParquet files for release `2026-11-18.0`, clips and filters them using the [region configuration](dist/data/regions.json), and writes extracts to `dist/data/`. Run without `--region` to rebuild all cities. Add `--layer roads` to rebuild one layer. Both flags can be repeated.
 
-Road classes determine road emphasis, divisions supply neighborhood names, and place taxonomy controls the icons. GTA 6 adds developed land-use areas and Overture bathymetry where it is available. Spider-Man shades Overture division areas and Red Dead Redemption 2 outlines them. Area titles use selected locality names from the extract and a hand-positioned San Francisco label within the city. The [map data page](dist/data/about.html) has downloads and attributions.
+Road classes drive street emphasis, place categories drive icons, and Overture divisions supply neighborhood names and area polygons. GTA 6 uses bathymetry where the extract includes it. Spider-Man shades division areas, and Red Dead Redemption 2 outlines them and gives selected localities wide serif labels. See the [data and attribution page](https://map-modes-sf.beamingchasm.chatgpt.site/data/about.html) for sources, licenses, and per-city downloads.
 
 ## Trade-offs and cuts
 
-- **Eleven regional snapshots.** The app downloads the selected city's files on demand, with no server or key. Bay Area extracts use city boundaries to choose padded rectangular coverage. Nearby cities can overlap in the data. New York covers all five boroughs and the nearby area within its bounding box. It has the largest download, even after filtering some short unnamed footways and tiny unnamed polygons. Further expansion would benefit from vector tiles and viewport-based loading.
-- **Shared sources and eight styles.** Style switches restyle the loaded data in place. City switches change the underlying features, visible map extent, and search index.
-- **Curated places.** Search covers selected hospitals, libraries, transit, cafés, landmarks, viewpoints, and playgrounds. Source coverage varies by city and can contain duplicate records. The extract excludes records marked closed and applies a minimum existence confidence.
-- **2D exploration.** Terrain elevation, routing, address search, and live updates are outside the current scope. GTA 6 shows real depth polygons where Overture supplies them. Inland Bentonville uses the same palette with its available water polygons.
+- **Regional snapshots.** Only the selected city’s files are fetched. The default San Francisco extract is about 1.7 MB compressed, and New York City is about 11.3 MB. Padded bounding boxes can include neighboring places and overlap. Wider coverage would benefit from viewport-based vector tiles.
+- **Curated place search.** Search covers the included categories, such as hospitals, libraries, transit, cafés, and museums. The extract filters records marked closed and applies an existence-confidence threshold. Coverage varies by city, and duplicates can occur.
+- **2D exploration.** This release focuses on styles, place discovery, and label density. Routing, address search, terrain elevation, and live updates were left out.
