@@ -1,4 +1,4 @@
-import {geography, placeIconKeys} from './icons.js?v=local-palettes';
+import {geography, placeIconKeys} from './icons.js?v=chennai';
 
 export const styles = {
   quiet: {

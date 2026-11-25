@@ -1,5 +1,5 @@
-import {arteries, categories, highways, layers, minorStreets, styleFor, styles, trails} from './styles.js?v=local-palettes';
-import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=local-palettes';
+import {arteries, categories, highways, layers, minorStreets, styleFor, styles, trails} from './styles.js?v=chennai';
+import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=chennai';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -472,7 +472,7 @@ async function start() {
     }
   });
 
-  const response = await fetch('data/regions.json?v=local-palettes');
+  const response = await fetch('data/regions.json?v=chennai');
   if (!response.ok) throw new Error('City index is unavailable');
   regions = await response.json();
   const cityGroups = new Map();

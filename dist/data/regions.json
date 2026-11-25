@@ -449,53 +449,42 @@
       "ink": "#592438"
     }
   },
-  "buffalo-niagara": {
-    "name": "Buffalo\u2013Niagara, NY",
-    "optionLabel": "Buffalo\u2013Niagara, NY",
+  "chennai": {
+    "name": "Chennai, India",
     "group": "Other cities",
     "bounds": [
-      -79.176,
-      42.776,
-      -78.686,
-      43.196
+      80.126,
+      12.844,
+      80.34,
+      13.243
     ],
     "center": [
-      -78.961,
-      42.987
+      80.254,
+      13.072
     ],
     "zoom": [
-      10.5,
-      11.25
+      11.55,
+      12.05
     ],
-    "minZoom": 9.15,
     "preview": [
-      -79.07,
-      42.875,
-      -78.84,
-      43.068
+      80.191,
+      13.028,
+      80.319,
+      13.112
     ],
     "areaNames": [
-      "Buffalo",
-      "Niagara Falls",
-      "North Tonawanda",
-      "Tonawanda",
-      "Grand Island",
-      "Kenmore",
-      "Lewiston"
+      "Chennai",
+      "Ambattur",
+      "Tiruvottiyur",
+      "Velachery"
     ],
     "local": {
-      "caption": "Buffalo royal blue and white",
-      "accent": "#174ca4",
-      "water": "#658dd2",
-      "land": "#f8fbff",
-      "park": "#d2e3fc",
-      "ink": "#183b76"
-    },
-    "overview": [
-      -79.065,
-      42.884,
-      -78.873,
-      43.088
-    ]
+      "caption": "Coastal teal and terracotta",
+      "accent": "#a34a31",
+      "water": "#79b6bc",
+      "land": "#f8ebd9",
+      "park": "#c6d7b6",
+      "ink": "#21433f"
+    }
   }
 }
