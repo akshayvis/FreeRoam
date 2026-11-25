@@ -1,5 +1,6 @@
-import {arteries, categories, highways, layers, minorStreets, styleFor, styles, trails} from './styles.js?v=chennai';
-import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=chennai';
+import {arteries, categories, highways, layers, minorStreets, styleFor, styles, territoryColor, trails} from './styles.js?v=territories';
+import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=territories';
+import {mountTerritories} from './territories.js?v=territories';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -31,6 +32,7 @@ let regions;
 let activeRegion;
 let pendingRegion;
 let loadingRegion = false;
+let territoryView;
 let localIconRegion;
 const localPalette = () => regions?.[activeRegion]?.local;
 const settings = document.querySelector('.map-settings');
@@ -176,9 +178,11 @@ async function switchRegion(next) {
     loadingRegion = false;
     status.hidden = true;
     search.disabled = false;
+    territoryView?.setLoading(false);
     return;
   }
 
+  territoryView?.setLoading(true);
   const request = new AbortController();
   pendingRegion = request;
   loadingRegion = true;
@@ -203,6 +207,7 @@ async function switchRegion(next) {
     activeRegion = next;
     describeRegion(next);
     if (mode === 'local') setMode(mode);
+    territoryView?.refresh();
     const url = new URL(location.href);
     if (next === 'sf') url.searchParams.delete('city');
     else url.searchParams.set('city', next);
@@ -221,6 +226,7 @@ async function switchRegion(next) {
       pendingRegion = undefined;
       loadingRegion = false;
       search.disabled = false;
+      territoryView?.setLoading(false);
     }
   }
 }
@@ -310,6 +316,7 @@ function setMode(next) {
     return item;
   }));
   if (!ready) return;
+  territoryView?.setColor(territoryColor(mode, localPalette()));
 
   if (mode === 'local') refreshLocalIcons(s);
   for (const layer of layers(mode, detail, localPalette())) {
@@ -472,7 +479,7 @@ async function start() {
     }
   });
 
-  const response = await fetch('data/regions.json?v=chennai');
+  const response = await fetch('data/regions.json?v=territories');
   if (!response.ok) throw new Error('City index is unavailable');
   regions = await response.json();
   const cityGroups = new Map();
@@ -519,8 +526,10 @@ async function start() {
     map.removeLayer('background');
     for (const layer of layers(mode, mapDensity(), localPalette())) map.addLayer(layer);
 
+    territoryView = mountTerritories(map, () => regions[activeRegion].bounds, territoryColor(mode, localPalette()));
+
     map.on('click', (event) => {
-      if (loadingRegion) return;
+      if (loadingRegion || territoryView.pick(event.lngLat)) return;
       const hits = map.queryRenderedFeatures(event.point, {layers: pointLayers});
       if (hits[0]) {
         showPlace(hits[0]);
@@ -532,7 +541,8 @@ async function start() {
     map.on('mousemove', (event) => {
       const interactive = mapDensity() === 'detailed' ? [...pointLayers, 'park-names'] : pointLayers;
       const hits = map.queryRenderedFeatures(event.point, {layers: interactive});
-      map.getCanvas().style.cursor = !loadingRegion && hits.length ? 'pointer' : '';
+      map.getCanvas().style.cursor = territoryView.selecting() ? 'crosshair'
+        : !loadingRegion && hits.length ? 'pointer' : '';
     });
     ready = true;
     search.disabled = false;

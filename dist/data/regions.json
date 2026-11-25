@@ -76,11 +76,11 @@
       37.8044
     ],
     "local": {
-      "caption": "Oak woodland",
-      "accent": "#326343",
-      "water": "#8bacb3",
-      "land": "#edebcf",
-      "park": "#bfd09e"
+      "caption": "Golden amber",
+      "accent": "#a66c17",
+      "water": "#b8cad7",
+      "land": "#fbefce",
+      "park": "#e8d596"
     }
   },
   "sunnyvale": {
@@ -118,11 +118,11 @@
       37.3683
     ],
     "local": {
-      "caption": "Orchard peach",
-      "accent": "#ac5529",
-      "water": "#bad1cf",
-      "land": "#f9e2c9",
-      "park": "#dcd6a9"
+      "caption": "Golden amber",
+      "accent": "#a66c17",
+      "water": "#b8cad7",
+      "land": "#fbefce",
+      "park": "#e8d596"
     }
   },
   "mountain-view": {
@@ -159,11 +159,11 @@
       37.3947
     ],
     "local": {
-      "caption": "Foothill violet",
-      "accent": "#614d8d",
-      "water": "#bfbfda",
-      "land": "#eee8f8",
-      "park": "#d3cce9"
+      "caption": "Golden amber",
+      "accent": "#a66c17",
+      "water": "#b8cad7",
+      "land": "#fbefce",
+      "park": "#e8d596"
     }
   },
   "palo-alto": {
@@ -201,11 +201,11 @@
       37.4435
     ],
     "local": {
-      "caption": "Redwood and cream",
-      "accent": "#795137",
-      "water": "#b6c8cc",
-      "land": "#f4e6d0",
-      "park": "#bdd1ba"
+      "caption": "Golden amber",
+      "accent": "#a66c17",
+      "water": "#b8cad7",
+      "land": "#fbefce",
+      "park": "#e8d596"
     }
   },
   "fremont": {
@@ -242,11 +242,11 @@
       37.5483
     ],
     "local": {
-      "caption": "Mission Peak sage",
-      "accent": "#547247",
-      "water": "#c1d4c5",
-      "land": "#edf0d8",
-      "park": "#cad9ad"
+      "caption": "Golden amber",
+      "accent": "#a66c17",
+      "water": "#b8cad7",
+      "land": "#fbefce",
+      "park": "#e8d596"
     }
   },
   "newark": {
@@ -282,11 +282,11 @@
       37.5297
     ],
     "local": {
-      "caption": "Salt marsh teal",
-      "accent": "#326769",
-      "water": "#a5cbd1",
-      "land": "#e4f0ed",
-      "park": "#b5d8ce"
+      "caption": "Golden amber",
+      "accent": "#a66c17",
+      "water": "#b8cad7",
+      "land": "#fbefce",
+      "park": "#e8d596"
     }
   },
   "union-city": {
@@ -323,11 +323,11 @@
       37.59
     ],
     "local": {
-      "caption": "Warm clay",
-      "accent": "#995331",
-      "water": "#adc6ce",
-      "land": "#f6e8db",
-      "park": "#d3d3ac"
+      "caption": "Golden amber",
+      "accent": "#a66c17",
+      "water": "#b8cad7",
+      "land": "#fbefce",
+      "park": "#e8d596"
     }
   },
   "san-jose": {
@@ -365,11 +365,11 @@
       37.3353
     ],
     "local": {
-      "caption": "Teal and lavender",
-      "accent": "#146068",
-      "water": "#b6c0df",
-      "land": "#ebedf7",
-      "park": "#c5d9d5"
+      "caption": "Golden amber",
+      "accent": "#a66c17",
+      "water": "#b8cad7",
+      "land": "#fbefce",
+      "park": "#e8d596"
     }
   },
   "nyc": {
@@ -403,12 +403,13 @@
     ],
     "group": "Other cities",
     "local": {
-      "caption": "City flag navy and orange",
-      "accent": "#af511e",
-      "water": "#a8b9da",
-      "land": "#fbf0e4",
-      "park": "#d2dcf0",
-      "ink": "#173865"
+      "caption": "Giants blue, red and white",
+      "accent": "#213f88",
+      "highway": "#a71930",
+      "water": "#809cc9",
+      "land": "#f7f9ff",
+      "park": "#d7e3f6",
+      "ink": "#192d54"
     }
   },
   "bentonville": {
@@ -479,12 +480,13 @@
       "Velachery"
     ],
     "local": {
-      "caption": "Coastal teal and terracotta",
-      "accent": "#a34a31",
-      "water": "#79b6bc",
-      "land": "#f8ebd9",
-      "park": "#c6d7b6",
-      "ink": "#21433f"
+      "caption": "CSK yellow and blue",
+      "accent": "#2253a6",
+      "highway": "#926604",
+      "water": "#7ca4dc",
+      "land": "#fff2ae",
+      "park": "#efd16a",
+      "ink": "#243862"
     }
   }
 }

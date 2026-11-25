@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#f7f7f2">
   <title>Map Modes</title>
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="./app.css?v=chennai">
+  <link rel="stylesheet" href="./app.css?v=territories">
   <script src="./vendor/maplibre-gl.js" defer></script>
-  <script src="./app.js?v=chennai" type="module"></script>
+  <script src="./app.js?v=territories" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -56,6 +56,7 @@
                 <label><input type="radio" name="density" value="minimal" aria-label="Minimal"> Minimal</label>
                 <label><input type="radio" name="density" value="detailed" aria-label="Detailed"> Detailed</label>
               </fieldset>
+              <label class="territory-visibility"><input id="show-territories" type="checkbox" disabled> Show territories</label>
               <button id="show-map-key" type="button">Open map key</button>
             </div>
           </details>
@@ -68,9 +69,22 @@
       </div>
       <div id="map-status" class="map-status" role="status">Loading the map…</div>
       <div class="map-bottom">
+        <section class="territory-panel" id="territory-panel" aria-labelledby="territory-panel-title" hidden>
+          <div class="territory-heading">
+            <h2 id="territory-panel-title">Log an outing</h2>
+            <button type="button" id="close-territories" aria-label="Close territory check-in">×</button>
+          </div>
+          <p>Tap where you went outside or pan the map to choose a spot.</p>
+          <div class="territory-check-in">
+            <strong id="territory-progress-summary" aria-live="polite">0 of 3 visit days</strong>
+            <button type="button" id="log-territory-visit">Log today’s outing</button>
+          </div>
+          <p role="status" id="territory-feedback"></p>
+        </section>
         <div class="legend">
           <div id="map-legend" aria-label="Map legend"></div>
           <button id="map-key-button" type="button">Map key</button>
+          <button id="open-territories" type="button" aria-controls="territory-panel" aria-expanded="false" disabled>Territories</button>
         </div>
         <div class="attribution"><a href="https://overturemaps.org/" target="_blank" rel="noopener">© Overture Maps Foundation</a><span aria-hidden="true"> · </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span aria-hidden="true"> · </span><a href="./data/about.html" target="_blank" rel="noopener">Map data</a></div>
       </div>

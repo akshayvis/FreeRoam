@@ -7,9 +7,10 @@ Map Modes is an interactive city map built on [Overture Maps](https://overturema
 ## Explore the map
 
 - **Cities** — San Francisco, Oakland, Sunnyvale, Mountain View, Palo Alto, Fremont, Newark, Union City, San Jose, New York City, Bentonville, and [Chennai, India](https://map-modes-sf.beamingchasm.chatgpt.site/?city=chennai). Each city has a shareable URL, such as [New York City](https://map-modes-sf.beamingchasm.chatgpt.site/?city=nyc).
-- **Styles** — Classic, Local, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, Lo-fi, and Paper. Switching styles preserves the current center and zoom. The **Map key** explains each style’s symbols. Local changes with the city, from golden amber in San Francisco to coastal teal and terracotta in Chennai.
+- **Styles** — Classic, Local, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, Lo-fi, and Paper. Switching styles preserves the current center and zoom. The **Map key** explains each style’s symbols. Local uses golden amber across the Bay Area, Giants-inspired blue, red, and white in NYC, and CSK-inspired yellow and blue in Chennai.
 - **Detail** — Open **Settings → Map detail** to choose **Minimal** or **Detailed** for any style. Classic starts in Minimal. Each style’s preference is saved in your browser.
 - **Places** — Select an icon to see its name and category, or search the selected city by place name or category.
+- **Territories** — Open **Territories** and pick where you went outside to log a visit. Each date counts once per territory. A territory gets a dashed outline after the first visit and a permanent solid fill after three visit days, including return visits to the same spot. **Settings → Show territories** toggles the overlay. Colors follow the active style, and progress is saved in this browser.
 
 ## Run locally
 
@@ -44,6 +45,7 @@ Omit both filters to regenerate all extracts. Output is written under `dist/data
 | Path | Purpose |
 | --- | --- |
 | [`dist/app.js`](dist/app.js) | Map initialization, city switching, search, and settings |
+| [`dist/territories.js`](dist/territories.js) | Territory geometry, check-ins, and browser storage |
 | [`dist/styles.js`](dist/styles.js) and [`dist/icons.js`](dist/icons.js) | Style presets, map layers, and original pictograms |
 | [`dist/data/`](dist/data/) | Regional extracts, city configuration, and attribution |
 | [`scripts/extract.py`](scripts/extract.py) | Reproducible Overture extraction |

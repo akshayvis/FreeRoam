@@ -1,4 +1,4 @@
-import {geography, placeIconKeys} from './icons.js?v=chennai';
+import {geography, placeIconKeys} from './icons.js?v=territories';
 
 export const styles = {
   quiet: {
@@ -107,12 +107,18 @@ export function styleFor(mode, palette) {
     minor: blend(land, '#ffffff', .67),
     major: blend(land, '#ffffff', .89),
     casing: blend(land, accent, .40),
-    highway: accent,
+    highway: palette.highway ?? accent,
     trail: blend(park, ink, .61),
     halo: blend(land, '#ffffff', .24),
     parkInk: blend(ink, accent, .15),
     dot: accent,
   };
+}
+
+export function territoryColor(mode, palette) {
+  const style = styleFor(mode, palette);
+  if (mode === 'night' || mode === 'spider') return style.dotInk;
+  return style.dot;
 }
 
 export const categories = {
