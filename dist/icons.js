@@ -94,7 +94,6 @@ const treatments = {
   field: {shape: 'diamond', width: 1.25, border: .9},
   coastal: {shape: 'shield', width: 1.55, border: 1.15},
   lofi: {shape: 'soft', width: 1.45, border: .75},
-  paper: {shape: 'stamp', width: 1.05, border: .7},
   sanandreas: {shape: 'pixel', width: 1.55, border: 1.15},
   spider: {shape: 'hex', width: 1.35, border: 1.05},
 };
@@ -105,7 +104,6 @@ const frames = {
   diamond: 'M12 1.6l10.4 10.4L12 22.4 1.6 12z',
   shield: 'M4 3h16l1.5 4v7q-1 5-9.5 8-8.5-3-9.5-8V7z',
   soft: 'M13 2c6 0 10 3 9 9 0 7-4 11-11 11S1 18 2 12C2 6 7 2 13 2z',
-  stamp: 'M3 3h18v18H3z',
   pixel: 'M6 2h12v2h3v3h2v10h-2v3h-3v2H6v-2H3v-3H1V7h2V4h3z',
   hex: 'M12 1.5l9 4.8v11.4L12 22.5l-9-4.8V6.3z',
 };
@@ -137,10 +135,6 @@ export function drawIcon(mode, key, style, group = 'places') {
     ctx.stroke(frame);
   }
   ctx.shadowBlur = 0;
-  if (mode === 'paper') {
-    ctx.lineWidth = .45;
-    ctx.strokeRect(4.4, 4.4, 15.2, 15.2);
-  }
   ctx.strokeStyle = style.dotInk;
   ctx.lineWidth = treatment.width;
   if (mode === 'field') {

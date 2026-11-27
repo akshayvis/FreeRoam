@@ -1,4 +1,4 @@
-import {geography, placeIconKeys} from './icons.js?v=territory-heat';
+import {geography, placeIconKeys} from './icons.js?v=style-list';
 
 export const styles = {
   quiet: {
@@ -75,16 +75,6 @@ export const styles = {
     font: 'Noto Sans Regular', essentials: ['cafe', 'library'], discovery: ['recreation', 'transit'],
     minorZoom: 12.1, trailZoom: 13.3, placeZoom: 13.55,
     discoveryZoom: 15, roadLabelZoom: 14.7, neighborhoodZoom: 12.15, parkLabelZoom: 12.25,
-  },
-  paper: {
-    label: 'Paper', caption: 'Ink on warm stock', water: '#d8e1e3', land: '#f1ead8',
-    park: '#d5decd', parkLine: '#788c79', minor: '#b5a993', major: '#f9f4e6',
-    casing: '#6a665d', highway: '#c79f63', trail: '#59504a', ink: '#302d29',
-    halo: '#f3ead7', parkInk: '#3f5649', dot: '#3c3830', dotInk: '#fbf2dd',
-    font: 'Noto Sans Regular', essentials: ['landmark', 'library'],
-    discovery: ['hospital', 'transit'], minorZoom: 12.3,
-    trailZoom: 13.1, placeZoom: 13.25, discoveryZoom: 15.25, roadLabelZoom: 13.15,
-    neighborhoodZoom: 11.8, parkLabelZoom: 12,
   },
 };
 
@@ -191,7 +181,7 @@ export function layers(mode, density, palette) {
   const detailed = density === 'detailed';
   const frontier = mode === 'field';
   const districts = mode === 'spider';
-  const detailedParks = detailed || frontier || mode === 'paper';
+  const detailedParks = detailed || frontier;
   const parkLabels = labels('park-names', 'parks', s, {
     minzoom: detailed ? Math.min(s.parkLabelZoom, 11.8) : s.parkLabelZoom,
     size: detailedParks ? 12 : 11, color: s.parkInk,
@@ -221,7 +211,7 @@ export function layers(mode, density, palette) {
     area('parks', s.park),
     {id: 'park-outline', type: 'line', source: 'parks',
       paint: {'line-color': s.parkLine, 'line-width': detailedParks ? .85 : .4}},
-    line('minor', minorStreets, s.minor, width(mode === 'paper' ? .75 : .52, mode === 'paper' ? 2.8 : 5), detailed ? Math.min(s.minorZoom, 11.65) : s.minorZoom),
+    line('minor', minorStreets, s.minor, width(.52, 5), detailed ? Math.min(s.minorZoom, 11.65) : s.minorZoom),
     line('artery-casing', arteries, s.casing, width(1.15, 8), 9.3),
     line('artery-inner', arteries, s.major, width(.68, 6.4), 9.3),
     line('highway-casing', highways, s.casing, width(2, 11), 9.1),

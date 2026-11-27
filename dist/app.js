@@ -1,5 +1,5 @@
-import {arteries, categories, highways, layers, minorStreets, styleFor, styles, territoryColor, trails} from './styles.js?v=territory-heat';
-import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=territory-heat';
+import {arteries, categories, highways, layers, minorStreets, styleFor, styles, territoryColor, trails} from './styles.js?v=style-list';
+import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=style-list';
 import {mountTerritories} from './territories.js?v=territory-heat';
 
 const byId = (id) => document.getElementById(id);
@@ -302,7 +302,7 @@ function setMode(next) {
   for (const choice of densityControls.querySelectorAll('input')) {
     choice.checked = choice.value === detail;
   }
-  const entries = ['field', 'paper'].includes(mode)
+  const entries = mode === 'field'
     ? [['Parks and open space', s.park, true], ['Paths', s.trail]]
     : [['Main roads', ['local', 'night', 'coastal', 'lofi', 'sanandreas', 'spider'].includes(mode) ? s.highway : s.casing],
       mode === 'spider' ? ['Districts', '#8d6db1', true] : ['Parks', s.park, true]];
@@ -446,7 +446,7 @@ function drawPreviews(data, bounds) {
       [minorStreets, s.minor, .55], [arteries, theme === 'quiet' ? s.casing : s.major, .9],
       [highways, s.highway, 1.4],
     ];
-    if (['field', 'paper'].includes(theme)) roadGroups.push([trails, s.trail, .52]);
+    if (theme === 'field') roadGroups.push([trails, s.trail, .52]);
     for (const [kinds, color, weight] of roadGroups) {
       ctx.strokeStyle = color;
       ctx.lineWidth = weight;
