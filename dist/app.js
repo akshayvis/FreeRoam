@@ -172,7 +172,7 @@ function updatePlaceIndex(data) {
 function describeRegion(region) {
   const {name} = regions[region];
   city.value = region;
-  document.title = `Map Modes · ${name}`;
+  document.title = `FreeRoam · ${name}`;
   achievements.setRegion(region);
   mapArea.setAttribute('aria-label', `Interactive map of ${name}`);
   const localOption = picker.querySelector('[data-preview="local"]').closest('.style-option');

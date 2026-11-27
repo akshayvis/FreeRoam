@@ -1,8 +1,8 @@
-# Map Modes
+# FreeRoam
 
-Map Modes is an interactive city map built on [Overture Maps](https://overturemaps.org/). It lets you choose what stands out, from a few essential place icons to a detailed street map with names, paths, and landmarks.
+FreeRoam is an interactive city map built on [Overture Maps](https://overturemaps.org/). Choose a map style, log outings, and earn stamps as you explore new parts of your city.
 
-**[Open Map Modes](https://map-modes-sf.beamingchasm.chatgpt.site/)** · [Data downloads and attribution](https://map-modes-sf.beamingchasm.chatgpt.site/data/about.html)
+**[Open FreeRoam](https://map-modes-sf.beamingchasm.chatgpt.site/)** · [Data downloads and attribution](https://map-modes-sf.beamingchasm.chatgpt.site/data/about.html)
 
 ## Explore the map
 
