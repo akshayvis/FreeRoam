@@ -1,6 +1,6 @@
-import {arteries, categories, highways, layers, minorStreets, styleFor, styles, territoryColor, trails} from './styles.js?v=territories';
-import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=territories';
-import {mountTerritories} from './territories.js?v=territories';
+import {arteries, categories, highways, layers, minorStreets, styleFor, styles, territoryColor, trails} from './styles.js?v=territory-heat';
+import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=territory-heat';
+import {mountTerritories} from './territories.js?v=territory-heat';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -479,7 +479,7 @@ async function start() {
     }
   });
 
-  const response = await fetch('data/regions.json?v=territories');
+  const response = await fetch('data/regions.json?v=territory-heat');
   if (!response.ok) throw new Error('City index is unavailable');
   regions = await response.json();
   const cityGroups = new Map();
@@ -533,10 +533,11 @@ async function start() {
       const hits = map.queryRenderedFeatures(event.point, {layers: pointLayers});
       if (hits[0]) {
         showPlace(hits[0]);
-      } else if (mapDensity() === 'detailed') {
-        const park = map.queryRenderedFeatures(event.point, {layers: ['park-names']})[0];
-        if (park) showPlace(park, event.lngLat);
+        return;
       }
+      const park = mapDensity() === 'detailed' && map.queryRenderedFeatures(event.point, {layers: ['park-names']})[0];
+      if (park) showPlace(park, event.lngLat);
+      else territoryView.inspect(event.point);
     });
     map.on('mousemove', (event) => {
       const interactive = mapDensity() === 'detailed' ? [...pointLayers, 'park-names'] : pointLayers;

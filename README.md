@@ -10,7 +10,7 @@ Map Modes is an interactive city map built on [Overture Maps](https://overturema
 - **Styles** — Classic, Local, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, Lo-fi, and Paper. Switching styles preserves the current center and zoom. The **Map key** explains each style’s symbols. Local uses golden amber across the Bay Area, Giants-inspired blue, red, and white in NYC, and CSK-inspired yellow and blue in Chennai.
 - **Detail** — Open **Settings → Map detail** to choose **Minimal** or **Detailed** for any style. Classic starts in Minimal. Each style’s preference is saved in your browser.
 - **Places** — Select an icon to see its name and category, or search the selected city by place name or category.
-- **Territories** — Open **Territories** and pick where you went outside to log a visit. Each date counts once per territory. A territory gets a dashed outline after the first visit and a permanent solid fill after three visit days, including return visits to the same spot. **Settings → Show territories** toggles the overlay. Colors follow the active style, and progress is saved in this browser.
+- **Territories** — Choose **Log an outing** and pick where you went outside. Each date counts once per territory. Use **Show territories** or **Hide territories** on the map to toggle the heat map. Stronger shading means more visit days, and a solid outline marks a territory you claimed by visiting on three days. Tap a shaded territory for its visit count. Colors follow the active style, and progress is saved in this browser.
 
 ## Run locally
 

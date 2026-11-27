@@ -1,4 +1,4 @@
-import {geography, placeIconKeys} from './icons.js?v=territories';
+import {geography, placeIconKeys} from './icons.js?v=territory-heat';
 
 export const styles = {
   quiet: {
