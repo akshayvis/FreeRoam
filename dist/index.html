@@ -3,22 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore twelve city regions, including Chennai and nine Bay Area cities, through nine original map styles.">
+  <meta name="description" content="Explore twelve city regions through eight original map styles and collect stamps for the areas you visit.">
   <meta name="theme-color" content="#f7f7f2">
   <title>Map Modes</title>
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="./app.css?v=style-list">
+  <link rel="stylesheet" href="./app.css?v=stamps">
   <script src="./vendor/maplibre-gl.js" defer></script>
-  <script src="./app.js?v=style-list" type="module"></script>
+  <script src="./app.js?v=stamps" type="module"></script>
 </head>
 <body>
   <header class="topbar">
     <a href="./" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Map Modes</a>
-    <label class="location">
-      <span aria-hidden="true">◎</span>
-      <span class="sr-only">Choose a city</span>
-      <select id="city" disabled></select>
-    </label>
+    <div class="topbar-actions">
+      <label class="location">
+        <span aria-hidden="true">◎</span>
+        <span class="sr-only">Choose a city</span>
+        <select id="city" disabled></select>
+      </label>
+      <button id="open-achievements" type="button" aria-haspopup="dialog" disabled>Profile</button>
+    </div>
   </header>
   <main class="workspace">
     <aside class="sidebar" aria-labelledby="title">
@@ -96,6 +99,7 @@
           <button id="map-key-button" type="button">Map key</button>
           <button id="toggle-territories" type="button" disabled>Show territories</button>
           <button id="open-territories" type="button" aria-controls="territory-panel" aria-expanded="false" disabled>Log an outing</button>
+          <button id="clear-stamp" type="button" hidden>Clear stamp outline</button>
         </div>
         <div class="attribution"><a href="https://overturemaps.org/" target="_blank" rel="noopener">© Overture Maps Foundation</a><span aria-hidden="true"> · </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span aria-hidden="true"> · </span><a href="./data/about.html" target="_blank" rel="noopener">Map data</a></div>
       </div>
@@ -107,6 +111,21 @@
       <form method="dialog"><button type="submit" aria-label="Close map key">×</button></form>
     </div>
     <div id="key-groups"></div>
+  </dialog>
+  <dialog class="stamp-profile" id="achievements" aria-labelledby="achievement-title">
+    <header class="stamp-header">
+      <div>
+        <h2 id="achievement-title">Achievements</h2>
+        <p>Log outings and explore new parts of an area to earn its stamp.</p>
+      </div>
+      <form method="dialog"><button class="stamp-close" type="submit" aria-label="Close profile">×</button></form>
+    </header>
+    <div class="stamp-views" id="stamp-views" aria-label="Stamp collections" role="group" hidden>
+      <button id="city-stamps" type="button" aria-pressed="true">This city</button>
+      <button id="earned-stamps" type="button" aria-pressed="false">All earned</button>
+    </div>
+    <p id="stamp-feedback" role="status"></p>
+    <div class="stamp-list" id="stamp-list"></div>
   </dialog>
 </body>
 </html>

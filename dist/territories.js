@@ -105,7 +105,7 @@ function save(key, value) {
   }
 }
 
-export function mountTerritories(map, getBounds, color) {
+export function mountTerritories(map, getBounds, color, onVisitsChange) {
   const checkbox = document.getElementById('show-territories');
   const toggle = document.getElementById('toggle-territories');
   const open = document.getElementById('open-territories');
@@ -261,13 +261,16 @@ export function mountTerritories(map, getBounds, color) {
     save(visibilityKey, true);
     closePanel();
     inspectedId = id;
-    status.textContent = `${visitSummary(next)} · ${sessionOnly ? 'Saved for this tab' : 'Today’s outing logged'}`;
+    const earned = onVisitsChange(visits);
+    const announcement = earned.length ? ` · Stamp earned: ${earned.join(', ')}` : '';
+    status.textContent = `${visitSummary(next)} · ${sessionOnly ? 'Saved for this tab' : 'Today’s outing logged'}${announcement}`;
     toggle.focus();
   });
   map.on('moveend', () => choosePoint(map.getCenter()));
   window.addEventListener('storage', (event) => {
     if ([visitsKey, legacyVisitsKey, null].includes(event.key) && !sessionOnly) {
       visits = readVisits();
+      onVisitsChange(visits);
       if (inspectedId) status.textContent = visits[inspectedId] ? visitSummary(visits[inspectedId]) : '';
       render();
     }
@@ -286,6 +289,7 @@ export function mountTerritories(map, getBounds, color) {
   checkbox.disabled = false;
   setHeatColor(color);
   render();
+  onVisitsChange(visits);
   return {
     pick: choosePoint,
     inspect(point) {

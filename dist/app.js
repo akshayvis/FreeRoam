@@ -1,6 +1,7 @@
 import {arteries, categories, highways, layers, minorStreets, styleFor, styles, territoryColor, trails} from './styles.js?v=style-list';
 import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=style-list';
-import {mountTerritories} from './territories.js?v=territory-heat';
+import {mountTerritories} from './territories.js?v=stamps';
+import {mountAchievements} from './achievements.js?v=stamps';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -33,6 +34,8 @@ let activeRegion;
 let pendingRegion;
 let loadingRegion = false;
 let territoryView;
+let achievements;
+let activeDistricts;
 let localIconRegion;
 const localPalette = () => regions?.[activeRegion]?.local;
 const settings = document.querySelector('.map-settings');
@@ -102,10 +105,9 @@ function showMapKey() {
   dialog.scrollTop = 0;
 }
 
-async function loadData(region, layer, signal) {
-  const folder = region === 'sf' ? '' : `${region}/`;
-  const response = await fetch(new URL(`data/${folder}${layer}.geojson.gz`, document.baseURI), {signal});
-  if (!response.ok) throw new Error(`Map layer ${layer} returned ${response.status}`);
+async function loadCompressedJson(path, signal) {
+  const response = await fetch(new URL(path, document.baseURI), {signal});
+  if (!response.ok) throw new Error(`Map data request returned ${response.status}`);
   const bytes = await response.arrayBuffer();
   const signature = new Uint8Array(bytes, 0, 2);
   if (signature[0] !== 31 || signature[1] !== 139) {
@@ -113,6 +115,11 @@ async function loadData(region, layer, signal) {
   }
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream).json();
+}
+
+function loadData(region, layer, signal) {
+  const folder = region === 'sf' ? '' : `${region}/`;
+  return loadCompressedJson(`data/${folder}${layer}.geojson.gz`, signal);
 }
 
 async function loadRegion(region, signal) {
@@ -166,9 +173,26 @@ function describeRegion(region) {
   const {name} = regions[region];
   city.value = region;
   document.title = `Map Modes · ${name}`;
+  achievements.setRegion(region);
   mapArea.setAttribute('aria-label', `Interactive map of ${name}`);
   const localOption = picker.querySelector('[data-preview="local"]').closest('.style-option');
   localOption.querySelector('small').textContent = styleFor('local', regions[region].local).caption;
+}
+
+function clearStampOutline() {
+  map.getSource('stamp-outline').setData({type: 'FeatureCollection', features: []});
+  byId('clear-stamp').hidden = true;
+}
+
+async function viewStampOnMap(regionId, stamp) {
+  if (activeRegion !== regionId) await switchRegion(regionId);
+  if (activeRegion !== regionId || loadingRegion) throw new Error('Stamp city unavailable');
+  const features = activeDistricts.features.filter(feature => feature.properties.name === stamp.boundary);
+  const [west, south, east, north] = stamp.bounds;
+  map.getSource('stamp-outline').setData({type: 'FeatureCollection', features});
+  byId('clear-stamp').hidden = false;
+  popup?.remove();
+  map.fitBounds([[west, south], [east, north]], {padding: 50, maxZoom: 15, duration: 450});
 }
 
 async function switchRegion(next) {
@@ -200,6 +224,8 @@ async function switchRegion(next) {
     updatePlaceIndex(data);
     registerAreaTitles(data['area-titles']);
     for (const [id, features] of Object.entries(data)) map.getSource(id).setData(features);
+    activeDistricts = data.districts;
+    clearStampOutline();
     map.setMaxBounds(null);
     map.setMinZoom(region.minZoom ?? 11.3);
     map.jumpTo(cityCamera(region));
@@ -494,10 +520,15 @@ async function start() {
   }
   const requested = new URLSearchParams(location.search).get('city');
   activeRegion = Object.hasOwn(regions, requested) ? requested : 'sf';
+  achievements = mountAchievements({
+    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=stamps'),
+    viewOnMap: viewStampOnMap,
+  });
   const region = regions[activeRegion];
   describeRegion(activeRegion);
   status.textContent = `Loading ${region.name}…`;
   const data = await loadRegion(activeRegion);
+  activeDistricts = data.districts;
   updatePlaceIndex(data);
 
   map = new maplibregl.Map({
@@ -526,7 +557,18 @@ async function start() {
     map.removeLayer('background');
     for (const layer of layers(mode, mapDensity(), localPalette())) map.addLayer(layer);
 
-    territoryView = mountTerritories(map, () => regions[activeRegion].bounds, territoryColor(mode, localPalette()));
+    map.addSource('stamp-outline', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+    map.addLayer({id: 'stamp-halo', type: 'line', source: 'stamp-outline',
+      paint: {'line-color': '#fffaf0', 'line-width': 5}}, 'city-names');
+    map.addLayer({id: 'stamp-outline', type: 'line', source: 'stamp-outline',
+      paint: {'line-color': '#164a3b', 'line-width': 2.5}}, 'city-names');
+    byId('clear-stamp').addEventListener('click', () => {
+      clearStampOutline();
+      byId('open-achievements').focus();
+    });
+    territoryView = mountTerritories(map, () => regions[activeRegion].bounds,
+      territoryColor(mode, localPalette()), achievements.updateVisits);
+    byId('open-achievements').disabled = false;
 
     map.on('click', (event) => {
       if (loadingRegion || territoryView.pick(event.lngLat)) return;
