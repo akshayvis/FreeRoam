@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#f7f7f2">
   <title>FreeRoam</title>
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="./app.css?v=spot-links">
+  <link rel="stylesheet" href="./app.css?v=explored-areas">
   <script src="./vendor/maplibre-gl.js" defer></script>
-  <script src="./app.js?v=spot-links" type="module"></script>
+  <script src="./app.js?v=explored-areas" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -59,8 +59,7 @@
                 <label><input type="radio" name="density" value="minimal" aria-label="Minimal"> Minimal</label>
                 <label><input type="radio" name="density" value="detailed" aria-label="Detailed"> Detailed</label>
               </fieldset>
-              <label class="territory-visibility"><input id="show-territories" type="checkbox" disabled> Show territories</label>
-              <button id="open-territories" type="button" aria-controls="territory-panel" aria-expanded="false" disabled>Log a territory visit</button>
+              <label class="area-visibility"><input id="show-explored" type="checkbox" disabled> Show explored areas</label>
               <button id="show-map-key" type="button">Open map key</button>
             </div>
           </details>
@@ -73,32 +72,18 @@
       </div>
       <div id="map-status" class="map-status" role="status">Loading the map…</div>
       <div class="map-bottom">
-        <section class="territory-panel territory-key" id="territory-key" aria-label="Territory heat map" hidden>
-          <div class="territory-key-scale">
-            <strong>Visit days</strong>
-            <span>1</span>
-            <span id="territory-ramp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-            <span>12+</span>
-          </div>
-          <p>Solid outline = explored</p>
-          <p id="territory-empty">Log a territory visit in Settings to see it here.</p>
-          <p role="status" id="territory-status"></p>
-        </section>
-        <section class="territory-panel" id="territory-panel" aria-labelledby="territory-panel-title" hidden>
-          <div class="territory-heading">
-            <h2 id="territory-panel-title">Log a territory visit</h2>
-            <button type="button" id="close-territories" aria-label="Close territory check-in">×</button>
-          </div>
-          <p>Tap where you went outside or pan the map to choose a spot.</p>
-          <div class="territory-check-in">
-            <strong id="territory-progress-summary" aria-live="polite"></strong>
-            <button type="button" id="log-territory-visit">Log today’s outing</button>
-          </div>
+        <section class="explored-key" id="explored-key" aria-label="Explored areas map key" hidden>
+          <ul aria-label="Stamp tiers">
+            <li data-area-tier="Explorer">Explorer</li>
+            <li data-area-tier="Silver">Silver</li>
+            <li data-area-tier="Gold">Gold</li>
+          </ul>
+          <p id="explored-empty">Log an outing to reveal your first area.</p>
         </section>
         <div class="legend">
           <div id="map-legend" aria-label="Map legend"></div>
           <button id="map-key-button" type="button">Map key</button>
-          <button id="toggle-territories" type="button" disabled>Show territories</button>
+          <button id="toggle-explored" type="button" disabled>Show explored areas</button>
           <button id="open-outing" type="button" aria-haspopup="dialog" disabled>Log an outing</button>
           <button id="clear-stamp" type="button" hidden>Clear stamp outline</button>
         </div>

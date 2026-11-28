@@ -1,6 +1,9 @@
+import {readLegacyTerritoryVisits} from './territories.js?v=explored-areas';
+
 const visitPrefix = 'freeroam-stamp-visit-v1/';
 const oldAwardKey = 'map-modes-earned-stamps-v1';
-const tiers = ['Explorer', 'Silver', 'Gold'];
+export const tierColors = {Explorer: '#238260', Silver: '#6686b0', Gold: '#c78a20'};
+const tiers = Object.keys(tierColors);
 const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeZone: 'UTC'});
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -105,7 +108,41 @@ function tierDates(dates) {
   return list;
 }
 
-export function mountAchievements({loadCatalog, viewOnMap}) {
+function stampMap(stamp, progress) {
+  const canvas = el('canvas', 'stamp-map');
+  canvas.width = 288;
+  canvas.height = 152;
+  canvas.setAttribute('aria-hidden', 'true');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  ctx.scale(2, 2);
+  ctx.beginPath();
+  for (const [x, y, ...ring] of stamp.preview.outline) {
+    ctx.moveTo(x, y);
+    for (let i = 0; i < ring.length; i += 2) ctx.lineTo(ring[i], ring[i + 1]);
+    ctx.closePath();
+  }
+  ctx.fillStyle = '#dce9e0';
+  ctx.strokeStyle = '#698979';
+  ctx.lineWidth = 1;
+  ctx.fill('evenodd');
+  ctx.stroke();
+
+  const points = stamp.preview.pins.map(([x, y], i) => ({
+    x, y, visited: progress.visited.includes(stamp.spots[i]),
+  })).sort((a, b) => a.visited - b.visited);
+  for (const {x, y, visited} of points) {
+    ctx.beginPath();
+    ctx.arc(x, y, visited ? 3.2 : 2.6, 0, 2 * Math.PI);
+    ctx.fillStyle = visited ? tierColors.Explorer : '#fcfcf8';
+    ctx.strokeStyle = visited ? '#fcfcf8' : '#617c70';
+    ctx.fill();
+    ctx.stroke();
+  }
+  return canvas;
+}
+
+export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
   const dialog = document.getElementById('achievements');
   const open = document.getElementById('open-achievements');
   const outing = document.getElementById('open-outing');
@@ -120,7 +157,7 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
   let catalog;
   let request;
   let failed = false;
-  let legacy = {};
+  let legacy = readLegacyTerritoryVisits();
   let oldAwards = readOldAwards();
   let checkIns = readCheckIns();
 
@@ -158,6 +195,7 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
       ? `${stamp.name} · ${upgrades.join(' and ')} earned`
       : `${spot?.name ?? stamp.name} visit logged`;
     render();
+    onProgressChange();
     feedback.textContent = saved ? message : `${message} · Saved for this tab`;
     return feedback.textContent;
   }
@@ -228,7 +266,7 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
       actions.append(log);
     }
     details.append(spots);
-    card.append(heading, kind, label, meter, tierDates(progress.dates), actions, details);
+    card.append(stampMap(stamp, progress), heading, kind, label, meter, tierDates(progress.dates), actions, details);
     return card;
   }
 
@@ -268,6 +306,7 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
     request = loadCatalog().then(data => {
       catalog = data;
       render();
+      onProgressChange();
     }).catch(() => {
       failed = true;
       render();
@@ -291,8 +330,12 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
     else if (event.key === null) {
       checkIns = readCheckIns();
       oldAwards = readOldAwards();
-    } else return;
+      legacy = readLegacyTerritoryVisits();
+    } else if (event.key === oldAwardKey) oldAwards = readOldAwards();
+    else if (event.key?.startsWith('map-modes-territory-visits-')) legacy = readLegacyTerritoryVisits();
+    else return;
     render();
+    onProgressChange();
   });
 
   load();
@@ -300,10 +343,14 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
     setRegion(id) {
       region = id;
       render();
+      onProgressChange();
     },
-    updateVisits(next) {
-      legacy = next;
-      render();
+    exploredAreas() {
+      return (catalog?.[region]?.stamps ?? []).flatMap(stamp => {
+        const {dates} = progressFor(stamp);
+        const tier = tiers.findLast(name => dates[name]);
+        return tier ? [{boundary: stamp.boundary, tier}] : [];
+      });
     },
     logVisit,
     visited(stamp, spot) {

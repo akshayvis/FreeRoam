@@ -10,9 +10,9 @@ FreeRoam is an interactive city map built on [Overture Maps](https://overturemap
 - **Styles** — Classic, Local, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, and Lo-fi. Switching styles preserves the current center and zoom. The **Map key** explains each style’s symbols. Local uses golden amber in San Francisco, Giants-inspired blue, red, and white in NYC, and CSK-inspired yellow and blue in Chennai.
 - **Detail** — Open **Settings → Map detail** to choose **Minimal** or **Detailed** for any style. Classic starts in Minimal. Each style’s preference is saved in your browser.
 - **Places** — Select an icon to see its name and category, or search the selected city by place name or category.
-- **Achievements** — Choose **Log an outing** or open **Profile**. A first outing in a listed area earns Explorer. Check off half the curated spots, rounded up, for Silver and every spot for Gold. **Find on map** shows the whole area. Select a spot name in the checklist to open its pin. Earlier territory check-ins can count toward Explorer. **All earned** shows each tier’s date, with progress saved in this browser.
+- **Achievements** — Choose **Log an outing** or open **Profile**. A first outing in a listed area earns Explorer. Check off half the curated spots, rounded up, for Silver and every spot for Gold. Each stamp has a mini-map with filled dots for visited spots. **Find on map** shows the whole area. Select a spot name in the checklist to open its pin. Earlier territory check-ins can count toward Explorer. **All earned** shows each tier’s date, with progress saved in this browser.
 - **City badges** — Earn Explorer in any listed area to get City Explorer. City Silver and Gold require that tier or higher in every listed area.
-- **Territories** — The optional heat map is visible through **Show territories**. Log territory visits through **Settings → Log a territory visit** to shade the map by visit days.
+- **Explored areas** — Use **Show explored areas** to shade each earned area on the map in its highest tier color. Toggle the layer off to return to the base map.
 
 ## Run locally
 
@@ -54,7 +54,7 @@ Rebuild the stamp catalog after updating the extracts. The [curated spot list](s
 | Path | Purpose |
 | --- | --- |
 | [`dist/app.js`](dist/app.js) | Map initialization, city switching, search, and settings |
-| [`dist/territories.js`](dist/territories.js) | Territory geometry, check-ins, and browser storage |
+| [`dist/territories.js`](dist/territories.js) | Read earlier territory check-ins for Explorer credit |
 | [`dist/achievements.js`](dist/achievements.js) | Profile, stamp progress, and earned dates |
 | [`dist/styles.js`](dist/styles.js) and [`dist/icons.js`](dist/icons.js) | Style presets, map layers, and original pictograms |
 | [`dist/data/`](dist/data/) | Regional extracts, city configuration, and attribution |

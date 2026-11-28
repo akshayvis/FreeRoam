@@ -1,6 +1,7 @@
 """Resolve manually selected spots against the checked-in Overture extracts."""
 import gzip
 import json
+import math
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -22,6 +23,27 @@ def load(folder, layer):
 
 def key(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def mini_map(boundary, spots):
+    west, south, east, north = boundary.bounds
+    aspect = math.cos(math.radians((south + north) / 2))
+    scale = min(126 / ((east - west) * aspect), 62 / (north - south))
+
+    def project(x, y):
+        return [round(72 + (x - (west + east) / 2) * aspect * scale, 1),
+                round(38 + ((south + north) / 2 - y) * scale, 1)]
+
+    def rings(geometry):
+        if geometry.geom_type == "Polygon":
+            yield from [geometry.exterior, *geometry.interiors]
+        elif hasattr(geometry, "geoms"):
+            for part in geometry.geoms:
+                yield from rings(part)
+
+    outline = [[coordinate for x, y in ring.coords for coordinate in project(x, y)]
+               for ring in rings(boundary.simplify(0.7 / scale, preserve_topology=True))]
+    return {"outline": outline, "pins": [project(*spot["point"]) for spot in spots]}
 
 
 def build_city(region, selections, previous):
@@ -70,7 +92,8 @@ def build_city(region, selections, previous):
         stamps.append({"id": old.get("id", f"{region}/{key(name)}"),
                        "name": label, "kind": kind,
                        "boundary": name, "bounds": old.get("bounds", list(boundary.bounds)),
-                       "legacyCells": old.get("cells", []), "spots": spots})
+                       "legacyCells": old.get("cells", []), "spots": spots,
+                       "preview": mini_map(boundary, spots)})
     return {"name": previous["name"], "stamps": stamps}
 
 

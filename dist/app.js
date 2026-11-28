@@ -1,7 +1,6 @@
-import {arteries, categories, highways, layers, minorStreets, styleFor, styles, territoryColor, trails} from './styles.js?v=style-list';
+import {arteries, categories, highways, layers, minorStreets, styleFor, styles, trails} from './styles.js?v=explored-areas';
 import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=style-list';
-import {mountTerritories} from './territories.js?v=spot-tiers';
-import {mountAchievements} from './achievements.js?v=spot-links';
+import {mountAchievements, tierColors} from './achievements.js?v=explored-areas';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -33,10 +32,13 @@ let regions;
 let activeRegion;
 let pendingRegion;
 let loadingRegion = false;
-let territoryView;
 let achievements;
 let activeDistricts;
 let activeStamp;
+const exploredVisibilityKey = 'map-modes-territories-visible';
+const exploredToggle = byId('toggle-explored');
+const exploredCheckbox = byId('show-explored');
+let exploredVisible = readExploredVisibility();
 let localIconRegion;
 const localPalette = () => regions?.[activeRegion]?.local;
 const settings = document.querySelector('.map-settings');
@@ -180,6 +182,37 @@ function describeRegion(region) {
   localOption.querySelector('small').textContent = styleFor('local', regions[region].local).caption;
 }
 
+function readExploredVisibility() {
+  try {
+    return localStorage.getItem(exploredVisibilityKey) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function refreshExploredAreas() {
+  if (!ready) return;
+  const tiers = new Map(achievements.exploredAreas().map(({boundary, tier}) => [boundary, tier]));
+  const features = exploredVisible ? activeDistricts.features
+    .filter(feature => tiers.has(feature.properties.name))
+    .map(feature => ({...feature, properties: {tier: tiers.get(feature.properties.name)}})) : [];
+  map.getSource('explored-areas').setData({type: 'FeatureCollection', features});
+  exploredToggle.textContent = exploredVisible ? 'Hide explored areas' : 'Show explored areas';
+  exploredCheckbox.checked = exploredVisible;
+  byId('explored-key').hidden = !exploredVisible;
+  byId('explored-empty').hidden = features.length > 0;
+}
+
+function setExploredVisibility(visible) {
+  exploredVisible = visible;
+  try {
+    localStorage.setItem(exploredVisibilityKey, String(visible));
+  } catch {
+    // The toggle stays available in this tab.
+  }
+  refreshExploredAreas();
+}
+
 function clearStampOutline() {
   activeStamp = undefined;
   popup?.remove();
@@ -232,7 +265,6 @@ function showStampSpot(spot) {
     detail.textContent = achievements.logVisit(stamp, spot);
     visit.disabled = true;
     visit.textContent = 'Visited';
-    renderStampSpots();
   });
   content.append(title, detail, visit);
   popup = new maplibregl.Popup({offset: 12}).setLngLat(spot.point).setDOMContent(content).addTo(map);
@@ -246,11 +278,9 @@ async function switchRegion(next) {
     loadingRegion = false;
     status.hidden = true;
     search.disabled = false;
-    territoryView?.setLoading(false);
     return;
   }
 
-  territoryView?.setLoading(true);
   const request = new AbortController();
   pendingRegion = request;
   loadingRegion = true;
@@ -277,7 +307,6 @@ async function switchRegion(next) {
     activeRegion = next;
     describeRegion(next);
     if (mode === 'local') setMode(mode);
-    territoryView?.refresh();
     const url = new URL(location.href);
     if (next === 'sf') url.searchParams.delete('city');
     else url.searchParams.set('city', next);
@@ -296,7 +325,6 @@ async function switchRegion(next) {
       pendingRegion = undefined;
       loadingRegion = false;
       search.disabled = false;
-      territoryView?.setLoading(false);
     }
   }
 }
@@ -386,7 +414,6 @@ function setMode(next) {
     return item;
   }));
   if (!ready) return;
-  territoryView?.setColor(territoryColor(mode, localPalette()));
 
   if (mode === 'local') refreshLocalIcons(s);
   for (const layer of layers(mode, detail, localPalette())) {
@@ -558,8 +585,12 @@ async function start() {
   const requested = new URLSearchParams(location.search).get('city');
   activeRegion = Object.hasOwn(regions, requested) ? requested : 'sf';
   achievements = mountAchievements({
-    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=spot-tiers'),
+    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=explored-areas'),
     viewOnMap: viewStampOnMap,
+    onProgressChange() {
+      refreshExploredAreas();
+      if (activeStamp) renderStampSpots();
+    },
   });
   const region = regions[activeRegion];
   describeRegion(activeRegion);
@@ -594,6 +625,12 @@ async function start() {
     map.removeLayer('background');
     for (const layer of layers(mode, mapDensity(), localPalette())) map.addLayer(layer);
 
+    map.addSource('explored-areas', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+    const tierColor = ['match', ['get', 'tier'], ...Object.entries(tierColors).flat(), '#238260'];
+    map.addLayer({id: 'explored-fill', type: 'fill', source: 'explored-areas',
+      paint: {'fill-color': tierColor, 'fill-opacity': .29}}, 'city-names');
+    map.addLayer({id: 'explored-outline', type: 'line', source: 'explored-areas',
+      paint: {'line-color': tierColor, 'line-width': 2, 'line-opacity': .95}}, 'city-names');
     map.addSource('stamp-outline', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
     map.addLayer({id: 'stamp-halo', type: 'line', source: 'stamp-outline',
       paint: {'line-color': '#fffaf0', 'line-width': 5}}, 'city-names');
@@ -607,16 +644,21 @@ async function start() {
       clearStampOutline();
       byId('open-achievements').focus();
     });
-    territoryView = mountTerritories(map, () => regions[activeRegion].bounds,
-      territoryColor(mode, localPalette()), achievements.updateVisits);
-    byId('open-territories').addEventListener('click', () => { settings.open = false; });
-    byId('achievements').addEventListener('close', () => { if (activeStamp) renderStampSpots(); });
+    for (const item of document.querySelectorAll('[data-area-tier]')) {
+      item.style.setProperty('--tier-color', tierColors[item.dataset.areaTier]);
+    }
+    exploredToggle.addEventListener('click', () => setExploredVisibility(!exploredVisible));
+    exploredCheckbox.addEventListener('change', () => setExploredVisibility(exploredCheckbox.checked));
+    window.addEventListener('storage', event => {
+      if (event.key !== exploredVisibilityKey && event.key !== null) return;
+      exploredVisible = readExploredVisibility();
+      refreshExploredAreas();
+    });
+    exploredToggle.disabled = exploredCheckbox.disabled = false;
     byId('open-achievements').disabled = false;
     byId('open-outing').disabled = false;
-    window.addEventListener('storage', () => { if (activeStamp) renderStampSpots(); });
-
     map.on('click', (event) => {
-      if (loadingRegion || territoryView.pick(event.lngLat)) return;
+      if (loadingRegion) return;
       const stampSpot = activeStamp && map.queryRenderedFeatures(event.point, {layers: ['stamp-spots']})[0];
       const spot = stampSpot && activeStamp.spots.find(spot => spot.id === stampSpot.properties.id);
       if (spot) {
@@ -630,16 +672,15 @@ async function start() {
       }
       const park = mapDensity() === 'detailed' && map.queryRenderedFeatures(event.point, {layers: ['park-names']})[0];
       if (park) showPlace(park, event.lngLat);
-      else territoryView.inspect(event.point);
     });
     map.on('mousemove', (event) => {
       const interactive = mapDensity() === 'detailed' ? [...pointLayers, 'park-names'] : [...pointLayers];
       if (activeStamp) interactive.push('stamp-spots');
       const hits = map.queryRenderedFeatures(event.point, {layers: interactive});
-      map.getCanvas().style.cursor = territoryView.selecting() ? 'crosshair'
-        : !loadingRegion && hits.length ? 'pointer' : '';
+      map.getCanvas().style.cursor = !loadingRegion && hits.length ? 'pointer' : '';
     });
     ready = true;
+    refreshExploredAreas();
     search.disabled = false;
     city.disabled = false;
     status.hidden = true;

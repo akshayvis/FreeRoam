@@ -105,12 +105,6 @@ export function styleFor(mode, palette) {
   };
 }
 
-export function territoryColor(mode, palette) {
-  const style = styleFor(mode, palette);
-  if (mode === 'night' || mode === 'spider') return style.dotInk;
-  return style.dot;
-}
-
 export const categories = {
   hospital: 'Hospital', transit: 'Transit', library: 'Library', recreation: 'Playground',
   landmark: 'Landmark or museum', viewpoint: 'Viewpoint or beach', cafe: 'Café',
