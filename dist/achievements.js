@@ -126,6 +126,19 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
 
   const progressFor = (stamp) => areaProgress(stamp, checkIns, legacy, oldAwards);
 
+  async function locate(control, cityId, stamp, spot) {
+    control.disabled = true;
+    feedback.textContent = '';
+    try {
+      const focusTarget = await viewOnMap(cityId, stamp, spot);
+      dialog.close();
+      focusTarget?.focus();
+    } catch {
+      feedback.textContent = `${spot ? 'This spot' : 'This area'} couldn’t open. Try again.`;
+      control.disabled = false;
+    }
+  }
+
   function logVisit(stamp, spot) {
     const entry = spot ? spotKey(stamp, spot) : stamp.id;
     checkIns = {...checkIns, ...readCheckIns()};
@@ -185,7 +198,11 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
     for (const spot of stamp.spots) {
       const row = el('li', 'spot-row');
       const label = el('div', 'spot-info');
-      label.append(el('strong', '', spot.name), el('span', '', spot.kind));
+      const name = el('button', 'spot-name', spot.name);
+      name.type = 'button';
+      name.title = 'Show on map';
+      name.addEventListener('click', () => locate(name, cityId, stamp, spot));
+      label.append(name, el('span', '', spot.kind));
       const checked = progress.visited.includes(spot);
       const action = button(checked ? 'Visited' : 'Log visit', () => {
         logVisit(stamp, spot);
@@ -198,17 +215,7 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
     }
     details.firstChild.id = `spots-${stamp.id.replace('/', '-')}`;
     const actions = el('div', 'stamp-actions');
-    const find = button('Find on map', async () => {
-      find.disabled = true;
-      feedback.textContent = '';
-      try {
-        await viewOnMap(cityId, stamp);
-        dialog.close();
-      } catch {
-        feedback.textContent = 'This area couldn’t open. Try again.';
-        find.disabled = false;
-      }
-    });
+    const find = button('Find on map', () => locate(find, cityId, stamp));
     find.setAttribute('aria-label', `Find ${stamp.name} on map`);
     actions.append(find);
     if (!progress.dates.Explorer) {

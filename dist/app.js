@@ -1,7 +1,7 @@
 import {arteries, categories, highways, layers, minorStreets, styleFor, styles, territoryColor, trails} from './styles.js?v=style-list';
 import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=style-list';
 import {mountTerritories} from './territories.js?v=spot-tiers';
-import {mountAchievements} from './achievements.js?v=spot-tiers';
+import {mountAchievements} from './achievements.js?v=spot-links';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -182,21 +182,26 @@ function describeRegion(region) {
 
 function clearStampOutline() {
   activeStamp = undefined;
+  popup?.remove();
   map.getSource('stamp-outline').setData({type: 'FeatureCollection', features: []});
   map.getSource('stamp-spots').setData({type: 'FeatureCollection', features: []});
   byId('clear-stamp').hidden = true;
 }
 
-async function viewStampOnMap(regionId, stamp) {
+async function viewStampOnMap(regionId, stamp, spot) {
   if (activeRegion !== regionId) await switchRegion(regionId);
   if (activeRegion !== regionId || loadingRegion) throw new Error('Stamp city unavailable');
   const features = activeDistricts.features.filter(feature => feature.properties.name === stamp.boundary);
-  const [west, south, east, north] = stamp.bounds;
   map.getSource('stamp-outline').setData({type: 'FeatureCollection', features});
   activeStamp = stamp;
   renderStampSpots();
   byId('clear-stamp').hidden = false;
+  if (spot) {
+    map.easeTo({center: spot.point, zoom: 16, duration: 450});
+    return showStampSpot(spot);
+  }
   popup?.remove();
+  const [west, south, east, north] = stamp.bounds;
   map.fitBounds([[west, south], [east, north]], {padding: 50, maxZoom: 15, duration: 450});
 }
 
@@ -215,6 +220,7 @@ function showStampSpot(spot) {
   const content = document.createElement('div');
   const title = document.createElement('strong');
   title.textContent = spot.name;
+  title.tabIndex = -1;
   const detail = document.createElement('p');
   detail.textContent = `${stamp.name} · ${spot.kind}`;
   const visit = document.createElement('button');
@@ -230,6 +236,7 @@ function showStampSpot(spot) {
   });
   content.append(title, detail, visit);
   popup = new maplibregl.Popup({offset: 12}).setLngLat(spot.point).setDOMContent(content).addTo(map);
+  return title;
 }
 
 async function switchRegion(next) {

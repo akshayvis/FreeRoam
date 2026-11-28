@@ -231,6 +231,8 @@ input:checked~.check{border:4px solid #21694f;background:#f5fff6}
 .spot-row{display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid var(--line);padding:8px 0}
 .spot-row button{flex:none}
 .spot-info{display:grid;gap:2px}
+.spot-name{justify-self:start;padding:0;border:0;background:none;color:#21694f;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:2px}
+.spot-name:hover{color:#153e30}
 .spot-info span{font-size:.68rem;color:var(--muted)}
 .stamp-locate{margin-top:auto;padding:5px 7px;font-size:.74rem}
 .stamp-locate:disabled{opacity:.62;cursor:default}
