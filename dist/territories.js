@@ -239,7 +239,7 @@ export function mountTerritories(map, getBounds, color, onVisitsChange) {
   });
   close.addEventListener('click', () => {
     closePanel();
-    open.focus();
+    open.closest('details').querySelector('summary').focus();
   });
   log.addEventListener('click', () => {
     if (!selection) return;
@@ -257,9 +257,8 @@ export function mountTerritories(map, getBounds, color, onVisitsChange) {
     save(visibilityKey, true);
     closePanel();
     inspectedId = id;
-    const earned = onVisitsChange(visits);
-    const announcement = earned.length ? ` · Stamp earned: ${earned.join(', ')}` : '';
-    status.textContent = `${visitSummary(next)} · ${sessionOnly ? 'Saved for this tab' : 'Today’s outing logged'}${announcement}`;
+    onVisitsChange(visits);
+    status.textContent = `${visitSummary(next)} · ${sessionOnly ? 'Saved for this tab' : 'Today’s outing logged'}`;
     toggle.focus();
   });
   map.on('moveend', () => choosePoint(map.getCenter()));

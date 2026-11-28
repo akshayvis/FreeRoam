@@ -6,12 +6,13 @@ FreeRoam is an interactive city map built on [Overture Maps](https://overturemap
 
 ## Explore the map
 
-- **Cities** — San Francisco, Oakland, Sunnyvale, Mountain View, Palo Alto, Fremont, Newark, Union City, San Jose, New York City, Bentonville, and [Chennai, India](https://map-modes-sf.beamingchasm.chatgpt.site/?city=chennai). Each city has a shareable URL, such as [New York City](https://map-modes-sf.beamingchasm.chatgpt.site/?city=nyc).
-- **Styles** — Classic, Local, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, and Lo-fi. Switching styles preserves the current center and zoom. The **Map key** explains each style’s symbols. Local uses golden amber across the Bay Area, Giants-inspired blue, red, and white in NYC, and CSK-inspired yellow and blue in Chennai.
+- **Cities** — San Francisco, New York City, Bentonville, and [Chennai, India](https://map-modes-sf.beamingchasm.chatgpt.site/?city=chennai). Each city has a shareable URL, such as [New York City](https://map-modes-sf.beamingchasm.chatgpt.site/?city=nyc).
+- **Styles** — Classic, Local, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, and Lo-fi. Switching styles preserves the current center and zoom. The **Map key** explains each style’s symbols. Local uses golden amber in San Francisco, Giants-inspired blue, red, and white in NYC, and CSK-inspired yellow and blue in Chennai.
 - **Detail** — Open **Settings → Map detail** to choose **Minimal** or **Detailed** for any style. Classic starts in Minimal. Each style’s preference is saved in your browser.
 - **Places** — Select an icon to see its name and category, or search the selected city by place name or category.
-- **Territories** — Choose **Log an outing** and pick where you went outside. Your first outing marks the territory as explored. Later visits deepen its heat-map shading, with one visit counted per date and territory. Use **Show territories** or **Hide territories** to toggle the overlay. Tap a shaded territory for its visit count. Colors follow the active style, and progress is saved in this browser.
-- **Achievements** — Open **Profile** to browse stamps in the current city or see **All earned** with unlock dates. Each stamp counts the land you explore in distinct territories inside a named area. Earlier check-ins count toward progress, and earned stamps are saved in this browser. Use **Find on map** to see an area's outline before heading out.
+- **Achievements** — Choose **Log an outing** or open **Profile**. A first outing in a listed area earns Explorer. Check off half the curated spots, rounded up, for Silver and every spot for Gold. **Find on map** shows the area and its spot pins. Earlier territory check-ins can count toward Explorer. **All earned** shows each tier’s date, with progress saved in this browser.
+- **City badges** — Earn Explorer in any listed area to get City Explorer. City Silver and Gold require that tier or higher in every listed area.
+- **Territories** — The optional heat map is visible through **Show territories**. Log territory visits through **Settings → Log a territory visit** to shade the map by visit days.
 
 ## Run locally
 
@@ -41,7 +42,7 @@ python3 -m venv .venv
 
 Omit both filters to regenerate all extracts. Output is written under `dist/data/`.
 
-Rebuild the stamp catalog after updating the extracts or changing the territory grid. The builder uses Overture boundaries, land, water, and the street and path network to estimate eligible land area in each territory. It uses neighborhood polygons where available, municipal zones in Chennai, and city boundaries for selected cities.
+Rebuild the stamp catalog after updating the extracts. The [curated spot list](scripts/stamp_spots.json) selects destinations by name from Overture's parks and places. The builder validates that each spot's map point is inside the corresponding area boundary. The legacy snapshot supports carrying over older Explorer progress.
 
 ```sh
 .venv/bin/python -m pip install 'shapely==2.0.7'

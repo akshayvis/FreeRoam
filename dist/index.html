@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="FreeRoam lets you explore twelve city regions through eight original map styles and collect stamps for the areas you visit.">
+  <meta name="description" content="Explore four cities in FreeRoam and earn stamps by visiting parks, landmarks, and other local spots.">
   <meta name="theme-color" content="#f7f7f2">
   <title>FreeRoam</title>
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="./app.css?v=freeroam">
+  <link rel="stylesheet" href="./app.css?v=spot-tiers">
   <script src="./vendor/maplibre-gl.js" defer></script>
-  <script src="./app.js?v=first-visit" type="module"></script>
+  <script src="./app.js?v=spot-tiers" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -60,6 +60,7 @@
                 <label><input type="radio" name="density" value="detailed" aria-label="Detailed"> Detailed</label>
               </fieldset>
               <label class="territory-visibility"><input id="show-territories" type="checkbox" disabled> Show territories</label>
+              <button id="open-territories" type="button" aria-controls="territory-panel" aria-expanded="false" disabled>Log a territory visit</button>
               <button id="show-map-key" type="button">Open map key</button>
             </div>
           </details>
@@ -80,12 +81,12 @@
             <span>12+</span>
           </div>
           <p>Solid outline = explored</p>
-          <p id="territory-empty">Log an outing to see your first territory.</p>
+          <p id="territory-empty">Log a territory visit in Settings to see it here.</p>
           <p role="status" id="territory-status"></p>
         </section>
         <section class="territory-panel" id="territory-panel" aria-labelledby="territory-panel-title" hidden>
           <div class="territory-heading">
-            <h2 id="territory-panel-title">Log an outing</h2>
+            <h2 id="territory-panel-title">Log a territory visit</h2>
             <button type="button" id="close-territories" aria-label="Close territory check-in">×</button>
           </div>
           <p>Tap where you went outside or pan the map to choose a spot.</p>
@@ -98,7 +99,7 @@
           <div id="map-legend" aria-label="Map legend"></div>
           <button id="map-key-button" type="button">Map key</button>
           <button id="toggle-territories" type="button" disabled>Show territories</button>
-          <button id="open-territories" type="button" aria-controls="territory-panel" aria-expanded="false" disabled>Log an outing</button>
+          <button id="open-outing" type="button" aria-haspopup="dialog" disabled>Log an outing</button>
           <button id="clear-stamp" type="button" hidden>Clear stamp outline</button>
         </div>
         <div class="attribution"><a href="https://overturemaps.org/" target="_blank" rel="noopener">© Overture Maps Foundation</a><span aria-hidden="true"> · </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span aria-hidden="true"> · </span><a href="./data/about.html" target="_blank" rel="noopener">Map data</a></div>
@@ -116,7 +117,7 @@
     <header class="stamp-header">
       <div>
         <h2 id="achievement-title">Achievements</h2>
-        <p>Log outings and explore new parts of an area to earn its stamp.</p>
+        <p>Log an outing for Explorer. Visit half the listed spots for Silver and all of them for Gold.</p>
       </div>
       <form method="dialog"><button class="stamp-close" type="submit" aria-label="Close profile">×</button></form>
     </header>

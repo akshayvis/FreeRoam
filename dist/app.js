@@ -1,7 +1,7 @@
 import {arteries, categories, highways, layers, minorStreets, styleFor, styles, territoryColor, trails} from './styles.js?v=style-list';
 import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=style-list';
-import {mountTerritories} from './territories.js?v=first-visit';
-import {mountAchievements} from './achievements.js?v=stamps';
+import {mountTerritories} from './territories.js?v=spot-tiers';
+import {mountAchievements} from './achievements.js?v=spot-tiers';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -36,6 +36,7 @@ let loadingRegion = false;
 let territoryView;
 let achievements;
 let activeDistricts;
+let activeStamp;
 let localIconRegion;
 const localPalette = () => regions?.[activeRegion]?.local;
 const settings = document.querySelector('.map-settings');
@@ -180,7 +181,9 @@ function describeRegion(region) {
 }
 
 function clearStampOutline() {
+  activeStamp = undefined;
   map.getSource('stamp-outline').setData({type: 'FeatureCollection', features: []});
+  map.getSource('stamp-spots').setData({type: 'FeatureCollection', features: []});
   byId('clear-stamp').hidden = true;
 }
 
@@ -190,9 +193,43 @@ async function viewStampOnMap(regionId, stamp) {
   const features = activeDistricts.features.filter(feature => feature.properties.name === stamp.boundary);
   const [west, south, east, north] = stamp.bounds;
   map.getSource('stamp-outline').setData({type: 'FeatureCollection', features});
+  activeStamp = stamp;
+  renderStampSpots();
   byId('clear-stamp').hidden = false;
   popup?.remove();
   map.fitBounds([[west, south], [east, north]], {padding: 50, maxZoom: 15, duration: 450});
+}
+
+function renderStampSpots() {
+  const features = activeStamp.spots.map(spot => ({
+    type: 'Feature',
+    geometry: {type: 'Point', coordinates: spot.point},
+    properties: {id: spot.id, visited: achievements.visited(activeStamp, spot)},
+  }));
+  map.getSource('stamp-spots').setData({type: 'FeatureCollection', features});
+}
+
+function showStampSpot(spot) {
+  const stamp = activeStamp;
+  popup?.remove();
+  const content = document.createElement('div');
+  const title = document.createElement('strong');
+  title.textContent = spot.name;
+  const detail = document.createElement('p');
+  detail.textContent = `${stamp.name} · ${spot.kind}`;
+  const visit = document.createElement('button');
+  visit.type = 'button';
+  visit.className = 'stamp-locate';
+  visit.disabled = achievements.visited(stamp, spot);
+  visit.textContent = visit.disabled ? 'Visited' : 'Log visit';
+  visit.addEventListener('click', () => {
+    detail.textContent = achievements.logVisit(stamp, spot);
+    visit.disabled = true;
+    visit.textContent = 'Visited';
+    renderStampSpots();
+  });
+  content.append(title, detail, visit);
+  popup = new maplibregl.Popup({offset: 12}).setLngLat(spot.point).setDOMContent(content).addTo(map);
 }
 
 async function switchRegion(next) {
@@ -505,23 +542,16 @@ async function start() {
     }
   });
 
-  const response = await fetch('data/regions.json?v=territory-heat');
+  const response = await fetch('data/regions.json?v=spot-tiers');
   if (!response.ok) throw new Error('City index is unavailable');
   regions = await response.json();
-  const cityGroups = new Map();
-  for (const [id, {name, optionLabel, group}] of Object.entries(regions)) {
-    if (!cityGroups.has(group)) {
-      const optgroup = document.createElement('optgroup');
-      optgroup.label = group;
-      cityGroups.set(group, optgroup);
-      city.append(optgroup);
-    }
-    cityGroups.get(group).append(new Option(optionLabel ?? name, id));
+  for (const [id, {name, optionLabel}] of Object.entries(regions)) {
+    city.append(new Option(optionLabel ?? name, id));
   }
   const requested = new URLSearchParams(location.search).get('city');
   activeRegion = Object.hasOwn(regions, requested) ? requested : 'sf';
   achievements = mountAchievements({
-    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=stamps'),
+    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=spot-tiers'),
     viewOnMap: viewStampOnMap,
   });
   const region = regions[activeRegion];
@@ -562,16 +592,30 @@ async function start() {
       paint: {'line-color': '#fffaf0', 'line-width': 5}}, 'city-names');
     map.addLayer({id: 'stamp-outline', type: 'line', source: 'stamp-outline',
       paint: {'line-color': '#164a3b', 'line-width': 2.5}}, 'city-names');
+    map.addSource('stamp-spots', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+    map.addLayer({id: 'stamp-spots', type: 'circle', source: 'stamp-spots',
+      paint: {'circle-radius': 8, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#fffaf0',
+        'circle-color': ['case', ['get', 'visited'], '#3c8267', '#703d92']}});
     byId('clear-stamp').addEventListener('click', () => {
       clearStampOutline();
       byId('open-achievements').focus();
     });
     territoryView = mountTerritories(map, () => regions[activeRegion].bounds,
       territoryColor(mode, localPalette()), achievements.updateVisits);
+    byId('open-territories').addEventListener('click', () => { settings.open = false; });
+    byId('achievements').addEventListener('close', () => { if (activeStamp) renderStampSpots(); });
     byId('open-achievements').disabled = false;
+    byId('open-outing').disabled = false;
+    window.addEventListener('storage', () => { if (activeStamp) renderStampSpots(); });
 
     map.on('click', (event) => {
       if (loadingRegion || territoryView.pick(event.lngLat)) return;
+      const stampSpot = activeStamp && map.queryRenderedFeatures(event.point, {layers: ['stamp-spots']})[0];
+      const spot = stampSpot && activeStamp.spots.find(spot => spot.id === stampSpot.properties.id);
+      if (spot) {
+        showStampSpot(spot);
+        return;
+      }
       const hits = map.queryRenderedFeatures(event.point, {layers: pointLayers});
       if (hits[0]) {
         showPlace(hits[0]);
@@ -582,7 +626,8 @@ async function start() {
       else territoryView.inspect(event.point);
     });
     map.on('mousemove', (event) => {
-      const interactive = mapDensity() === 'detailed' ? [...pointLayers, 'park-names'] : pointLayers;
+      const interactive = mapDensity() === 'detailed' ? [...pointLayers, 'park-names'] : [...pointLayers];
+      if (activeStamp) interactive.push('stamp-spots');
       const hits = map.queryRenderedFeatures(event.point, {layers: interactive});
       map.getCanvas().style.cursor = territoryView.selecting() ? 'crosshair'
         : !loadingRegion && hits.length ? 'pointer' : '';

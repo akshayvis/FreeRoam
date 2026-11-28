@@ -1,0 +1,38 @@
+{
+  "sf": {
+    "Alamo Square": ["Alamo Square", "Alamo Square Playground"],
+    "Duboce Triangle": ["Duboce Park", "Duboce Playground"],
+    "Hayes Valley": ["Patricia's Green", "Hayes Valley Playground"],
+    "South of Market": ["Salesforce Park", "Yerba Buena Gardens", "Victoria Manalo Draves Park", "The Parks at 5M"]
+  },
+  "nyc": {
+    "Brighton Beach": [["Brighton Beach 3Rd Street", "Brighton Beach at Brighton 3rd Street"], "Brighton Playground", "Grady Playground", "Babi Yar Triangle Playground"],
+    "Brooklyn Heights": ["Fruit Street Sitting Area", "Adam Yauch Park", "Harry Chapin Playground", "Pierrepont Playground"],
+    "Chelsea District": ["The High Line", "Chelsea Park", "Bella Abzug Park", "Chelsea Waterside Park", "Clement Clarke Moore Park", "Chelsea Green"],
+    "Forest Hills": ["Yellowstone Municipal Park", "MacDonald Park", "Ehrenreich-Austin Playground", "Arbor Close Park", "Forest Close Park"],
+    "Fort Greene": ["Fort Greene Park", "Commodore Barry Park", "Cuyler Gore Park", "South Oxford Park", "Betty Carter Park"],
+    "Greenpoint": ["McCarren Park", "Monsignor McGolrick Park", "Newtown Barge Playground", "Greenpoint Landing Esplanade", "WNYC Transmitter Park"],
+    "Park Slope": ["Washington Park", "Detective Joseph Mayrose Park", "Park Slope Playground", "Old Stone House of Brooklyn"],
+    "Stuy Town": ["Stuyvesant Cove Park", "Murphy Brothers Playground"],
+    "Westchester Square": ["Huntington Free Library", "Westchester Square Branch Library"]
+  },
+  "bentonville": {
+    "Bentonville": ["Osage Park", "Compton Gardens", ["Coler MTB Park", "Coler Mountain Bike Preserve"], "Memorial Park", "Citizens Park", ["The Way of Color", "The Way of Color Skyspace"]]
+  },
+  "chennai": {
+    "Zone 1 Tiruvottiyur": ["Thalankuppam Beach", ["Thiruvottiyur Beach Aka Kappal Beach", "Kappal Beach"], "Thiruvottiyur Branch Library"],
+    "Zone 3 Madhavaram": ["Aavin Park", ["Teachers colony park", "Teachers Colony Park"]],
+    "Zone 4 Tondiarpet": ["Anna Park", "Kasimedu Beach"],
+    "Zone 5 Royapuram": ["People's Park", "Napier Park", "Mayor Sundar Rao Naidu Park", "Mint Park", "Maadi Poonga"],
+    "Zone 6 Thiru. Vi. Ka. Nagar": ["Ramanujalu Park", "Alexander Park", "Patel Park", "Kosapet Park", "Periyar Nagar Public Library"],
+    "Zone 7 Ambattur": [["Millenium park", "Millennium Park"], "Corporation Park Oragadam", ["Mangal Eri park", "Mangal Eri Park"], "Menambedu Lake Park", "Thangal Park"],
+    "Zone 8 Anna Nagar": ["Anna Nagar Tower Park", "Bougainvilla Park", "Thirunagar Park", "Mayor Sathiyamoorthy Park", "J Block park"],
+    "Zone 9 Teynampet": ["Nageswara Rao Park", "Kotturpuram Park", "Haddows Road Park", "Independence Day Park", ["Marina Beach-Entrance 6", "Marina Beach · Entrance 6"]],
+    "Zone 10 Kodambakkam": ["Natesan Park", "Panagal Park", "Sivan Park", "Jeeva Park", ["Jai Nagar Park, Koyambedu", "Jai Nagar Park"]],
+    "Zone 11 Valasaravakkam": ["GCC Park, Ramapuram", "GCC Park, Porur", "TAISHA Park", "Corporation Park Nolambur", "Ramasamy Nagar Children Park"],
+    "Zone 12 Alandur": ["Independence Day Park", "AGS Garden Park", "VND Avenue Park", "Metropolitan Chennai Corporation Park"],
+    "Zone 13 Adyar": ["Kotturpuram Tree Park", "Indira Nagar Park", ["Elliot's Beach Besant Nagar", "Elliot’s Beach"], "Anna Centenary Library"],
+    "Zone 14 Perungudi": ["TANSIDCO Eco Park, Perungudi", ["Chennai - Arul Murugan Public Park", "Arul Murugan Public Park"], "Kottivakkam Beach", "Palavakkam Beach"],
+    "Zone 15 Sholinganallur": ["Chemmancherry Park", "Secretariat Colony Govt Park", "Sai Nagar Park", "Akkarai Beach", "Neelankarai Beach"]
+  }
+}

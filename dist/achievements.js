@@ -1,153 +1,227 @@
-const awardKey = 'map-modes-earned-stamps-v1';
+const visitPrefix = 'freeroam-stamp-visit-v1/';
+const oldAwardKey = 'map-modes-earned-stamps-v1';
+const tiers = ['Explorer', 'Silver', 'Gold'];
 const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeZone: 'UTC'});
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
-export function stampProgress(stamp, visits) {
-  const explored = Object.entries(stamp.cells)
-    .filter(([id]) => visits[id]?.length)
-    .map(([id, [area]]) => ({id, area, date: visits[id][0]}))
-    .sort((a, b) => a.date.localeCompare(b.date));
-
-  let area = 0;
-  let earnedOn;
-  for (const [index, cell] of explored.entries()) {
-    area += cell.area;
-    if (!earnedOn && area >= stamp.target && index + 1 >= stamp.minimum) earnedOn = cell.date;
-  }
-  const portion = Math.min(area / stamp.target, explored.length / stamp.minimum, 1);
-  return {explored: explored.map(cell => cell.id), percent: Math.floor(portion * 100), earnedOn};
+function validDate(value) {
+  return typeof value === 'string' && datePattern.test(value) && Number.isFinite(Date.parse(value));
 }
 
-function readAwards() {
+function datesInOrder(dates) {
+  return dates.filter(validDate).sort();
+}
+
+function spotKey(stamp, spot) {
+  return `${stamp.id}/spot/${spot.id}`;
+}
+
+export function areaProgress(stamp, checkIns, legacyVisits = {}, oldAwards = {}) {
+  const visited = stamp.spots.filter(spot => validDate(checkIns[spotKey(stamp, spot)]));
+  const placeDates = datesInOrder(visited.map(spot => checkIns[spotKey(stamp, spot)]));
+  const previous = stamp.legacyCells.map(id => legacyVisits[id]?.[0]);
+  const silverTarget = Math.ceil(stamp.spots.length / 2);
+  const dates = {
+    Explorer: datesInOrder([checkIns[stamp.id], oldAwards[stamp.id], ...previous, ...placeDates])[0],
+    Silver: placeDates[silverTarget - 1],
+    Gold: placeDates[stamp.spots.length - 1],
+  };
+  return {dates, visited, silverTarget};
+}
+
+export function cityProgress(areas) {
+  const explorer = datesInOrder(areas.map(area => area.dates.Explorer));
+  const silver = datesInOrder(areas.map(area => area.dates.Silver));
+  const gold = datesInOrder(areas.map(area => area.dates.Gold));
+  return {
+    dates: {
+      Explorer: explorer[0],
+      Silver: silver.length === areas.length ? silver.at(-1) : undefined,
+      Gold: gold.length === areas.length ? gold.at(-1) : undefined,
+    },
+    silver: silver.length,
+    gold: gold.length,
+  };
+}
+
+function currentDate() {
+  const date = new Date();
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map(part => String(part).padStart(2, '0')).join('-');
+}
+
+function readCheckIns() {
+  const checkIns = {};
   try {
-    const data = JSON.parse(localStorage.getItem(awardKey));
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
-    return Object.fromEntries(Object.entries(data).filter(([, date]) =>
-      typeof date === 'string' && datePattern.test(date) && Number.isFinite(Date.parse(date))));
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(visitPrefix)) checkIns[key.slice(visitPrefix.length)] = localStorage.getItem(key);
+    }
+  } catch {
+    // Check-ins still work in this tab.
+  }
+  return checkIns;
+}
+
+function readOldAwards() {
+  try {
+    return JSON.parse(localStorage.getItem(oldAwardKey)) ?? {};
   } catch {
     return {};
   }
 }
 
-function drawStamp(canvas, stamp, progress) {
-  const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
-  function draw(rings, color, stroke) {
-    ctx.beginPath();
-    for (const ring of rings) {
-      if (ring.length < 6) continue;
-      ctx.moveTo(ring[0], ring[1]);
-      for (let i = 2; i < ring.length; i += 2) ctx.lineTo(ring[i], ring[i + 1]);
-      ctx.closePath();
-    }
-    ctx.fillStyle = color;
-    ctx.fill('evenodd');
-    if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-  }
-  draw(stamp.outline, '#dde9df', '#a4bbad');
-  for (const id of progress.explored) draw(stamp.cells[id][1], '#3d8a6d');
+function el(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
 }
 
-function element(tag, className, text) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (text) el.textContent = text;
-  return el;
+function button(text, action) {
+  const node = el('button', 'stamp-locate', text);
+  node.type = 'button';
+  node.addEventListener('click', action);
+  return node;
+}
+
+function tierDates(dates) {
+  const list = el('ul', 'tier-dates');
+  for (const tier of tiers) {
+    const item = el('li', 'tier-date');
+    const date = dates[tier];
+    item.dataset.tier = tier.toLowerCase();
+    item.dataset.earned = String(Boolean(date));
+    item.append(el('strong', '', tier));
+    if (date) {
+      const time = el('time', '', dateFormat.format(new Date(`${date}T00:00:00Z`)));
+      time.dateTime = date;
+      item.append(time);
+    } else {
+      item.append(el('span', '', 'Locked'));
+    }
+    list.append(item);
+  }
+  return list;
 }
 
 export function mountAchievements({loadCatalog, viewOnMap}) {
   const dialog = document.getElementById('achievements');
   const open = document.getElementById('open-achievements');
+  const outing = document.getElementById('open-outing');
   const tabs = document.getElementById('stamp-views');
   const cityTab = document.getElementById('city-stamps');
   const earnedTab = document.getElementById('earned-stamps');
   const list = document.getElementById('stamp-list');
   const feedback = document.getElementById('stamp-feedback');
+  const expanded = new Set();
   let region;
   let view = 'city';
   let catalog;
   let request;
   let failed = false;
-  let visits = {};
-  let earned = {};
-  let results = new Map();
+  let legacy = {};
+  let oldAwards = readOldAwards();
+  let checkIns = readCheckIns();
 
-  function reconcile() {
-    if (!catalog) return [];
-    const saved = readAwards();
-    earned = {...earned, ...saved};
-    const newlyEarned = [];
-    results = new Map();
-    for (const [cityId, {stamps}] of Object.entries(catalog)) {
-      for (const stamp of stamps) {
-        const progress = stampProgress(stamp, visits);
-        if (progress.earnedOn && !earned[stamp.id]) {
-          earned[stamp.id] = progress.earnedOn;
-          if (cityId === region) newlyEarned.push(stamp.name);
-        }
-        results.set(stamp.id, progress);
-      }
+  const progressFor = (stamp) => areaProgress(stamp, checkIns, legacy, oldAwards);
+
+  function logVisit(stamp, spot) {
+    const entry = spot ? spotKey(stamp, spot) : stamp.id;
+    checkIns = {...checkIns, ...readCheckIns()};
+    if (checkIns[entry]) return 'Already logged';
+    const before = progressFor(stamp).dates;
+    const date = currentDate();
+    checkIns[entry] = date;
+    let saved = true;
+    try {
+      localStorage.setItem(visitPrefix + entry, date);
+    } catch {
+      saved = false;
     }
-    if (Object.keys(earned).some(id => earned[id] !== saved[id])) {
-      try {
-        localStorage.setItem(awardKey, JSON.stringify(earned));
-      } catch {
-        // The stamp remains available in this tab.
-      }
-    }
+    const after = progressFor(stamp).dates;
+    const upgrades = tiers.filter(tier => !before[tier] && after[tier]);
+    const message = upgrades.length
+      ? `${stamp.name} · ${upgrades.join(' and ')} earned`
+      : `${spot?.name ?? stamp.name} visit logged`;
     render();
-    return newlyEarned;
+    feedback.textContent = saved ? message : `${message} · Saved for this tab`;
+    return feedback.textContent;
+  }
+
+  function cityCard(city, progress) {
+    const card = el('article', 'stamp-card city-tier-card');
+    const total = city.stamps.length;
+    card.append(el('p', 'stamp-kind', 'City badge'), el('h3', '', city.name),
+      tierDates(progress.dates),
+      el('p', 'stamp-state', `${progress.silver} of ${total} areas at Silver or Gold · ${progress.gold} of ${total} at Gold`));
+    if (!progress.dates.Explorer) card.append(el('p', 'stamp-kind', 'Explore any area to earn City Explorer.'));
+    return card;
   }
 
   function stampCard(stamp, cityId) {
-    const progress = results.get(stamp.id);
-    const earnedOn = earned[stamp.id];
-    const card = element('article', 'stamp-card');
-    card.dataset.earned = String(Boolean(earnedOn));
-    const canvas = element('canvas', 'stamp-map');
-    canvas.width = 288;
-    canvas.height = 152;
-    canvas.setAttribute('aria-hidden', 'true');
-    drawStamp(canvas, stamp, progress);
-
-    const info = element('div', 'stamp-info');
-    const heading = element('h3', '', stamp.name);
-    const kind = element('p', 'stamp-kind', view === 'earned' ? catalog[cityId].name : `${stamp.kind} stamp`);
-    const label = element('p', 'stamp-state');
-    if (earnedOn) {
-      const time = element('time', '', dateFormat.format(new Date(`${earnedOn}T00:00:00Z`)));
-      time.dateTime = earnedOn;
-      label.append('Earned ', time);
-    } else {
-      label.textContent = progress.percent ? `${progress.percent}% toward this stamp` : 'Explore to begin';
+    const progress = progressFor(stamp);
+    const reached = progress.visited.length;
+    const card = el('article', 'stamp-card');
+    const heading = el('h3', '', stamp.name);
+    const kind = el('p', 'stamp-kind', view === 'earned' ? catalog[cityId].name : `${stamp.kind} stamp`);
+    const total = stamp.spots.length;
+    const checkpoint = reached >= progress.silverTarget ? 'All spots for Gold' : `${progress.silverTarget} for Silver`;
+    const label = el('p', 'stamp-state', reached === total
+      ? `${total} of ${total} spots visited`
+      : `${reached} of ${total} spots visited · ${checkpoint}`);
+    const meter = el('progress', 'spot-meter');
+    meter.setAttribute('aria-label', `${stamp.name} spots visited`);
+    meter.max = total;
+    meter.value = reached;
+    const details = el('details', 'spot-details');
+    details.open = expanded.has(stamp.id);
+    details.addEventListener('toggle', () => {
+      if (details.open) expanded.add(stamp.id);
+      else expanded.delete(stamp.id);
+    });
+    details.append(el('summary', '', 'Spot checklist'));
+    const spots = el('ul', 'spot-list');
+    for (const spot of stamp.spots) {
+      const row = el('li', 'spot-row');
+      const label = el('div', 'spot-info');
+      label.append(el('strong', '', spot.name), el('span', '', spot.kind));
+      const checked = progress.visited.includes(spot);
+      const action = button(checked ? 'Visited' : 'Log visit', () => {
+        logVisit(stamp, spot);
+        document.getElementById(`spots-${stamp.id.replace('/', '-')}`)?.focus();
+      });
+      action.disabled = checked;
+      action.setAttribute('aria-label', checked ? `${spot.name} visited` : `Log visit to ${spot.name}`);
+      row.append(label, action);
+      spots.append(row);
     }
-    info.append(heading, kind, label);
-    if (!earnedOn) {
-      const meter = element('progress');
-      meter.setAttribute('aria-label', `${stamp.name} stamp progress`);
-      meter.max = 100;
-      meter.value = progress.percent;
-      info.append(meter);
-    }
-    const find = element('button', 'stamp-locate', 'Find on map');
-    find.type = 'button';
-    find.setAttribute('aria-label', `Find ${stamp.name} on map`);
-    find.addEventListener('click', async () => {
-      for (const button of list.querySelectorAll('.stamp-locate')) button.disabled = true;
+    details.firstChild.id = `spots-${stamp.id.replace('/', '-')}`;
+    const actions = el('div', 'stamp-actions');
+    const find = button('Find on map', async () => {
+      find.disabled = true;
       feedback.textContent = '';
       try {
         await viewOnMap(cityId, stamp);
         dialog.close();
       } catch {
         feedback.textContent = 'This area couldn’t open. Try again.';
-        for (const button of list.querySelectorAll('.stamp-locate')) button.disabled = false;
+        find.disabled = false;
       }
     });
-    card.append(canvas, info, find);
+    find.setAttribute('aria-label', `Find ${stamp.name} on map`);
+    actions.append(find);
+    if (!progress.dates.Explorer) {
+      const log = button('Log area outing', () => {
+        expanded.add(stamp.id);
+        logVisit(stamp);
+        document.getElementById(details.firstChild.id)?.focus();
+      });
+      log.setAttribute('aria-label', `Log area outing in ${stamp.name}`);
+      actions.append(log);
+    }
+    details.append(spots);
+    card.append(heading, kind, label, meter, tierDates(progress.dates), actions, details);
     return card;
   }
 
@@ -158,27 +232,26 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
     tabs.hidden = !catalog;
     list.replaceChildren();
     if (!catalog) {
-      list.append(element('p', 'stamp-message', failed ? 'Stamps couldn’t load.' : 'Loading stamps…'));
-      if (failed) {
-        const retry = element('button', 'stamp-locate', 'Retry');
-        retry.type = 'button';
-        retry.addEventListener('click', load);
-        list.append(retry);
-      }
+      list.append(el('p', 'stamp-message', failed ? 'Stamps couldn’t load.' : 'Loading stamps…'));
+      if (failed) list.append(button('Retry', load));
       return;
     }
-    cityTab.textContent = catalog[region]?.name ?? 'This city';
-    const all = Object.entries(catalog).flatMap(([id, {stamps}]) => stamps.map(stamp => ({id, stamp})));
-    const collected = all.filter(({stamp}) => earned[stamp.id]);
-    earnedTab.textContent = `All earned (${collected.length})`;
-    const shown = view === 'earned'
-      ? collected.sort((a, b) => earned[b.stamp.id].localeCompare(earned[a.stamp.id]))
-      : all.filter(({id}) => id === region);
-    if (!shown.length) {
-      list.append(element('p', 'stamp-message', 'Your earned stamps will appear here.'));
+    cityTab.textContent = catalog[region].name;
+    const groups = Object.entries(catalog).map(([id, city]) => ({
+      id, city, progress: cityProgress(city.stamps.map(progressFor)),
+    }));
+    const earned = groups.flatMap(({id, city}) =>
+      city.stamps.filter(stamp => progressFor(stamp).dates.Explorer).map(stamp => ({id, stamp})));
+    const earnedCities = groups.filter(({progress}) => progress.dates.Explorer);
+    earnedTab.textContent = `All earned (${earned.length + earnedCities.length})`;
+    if (view === 'earned') {
+      list.append(...earnedCities.map(({city, progress}) => cityCard(city, progress)),
+        ...earned.map(({id, stamp}) => stampCard(stamp, id)));
+      if (!list.childElementCount) list.append(el('p', 'stamp-message', 'Your earned stamps and city badges will appear here.'));
       return;
     }
-    list.append(...shown.map(({id, stamp}) => stampCard(stamp, id)));
+    const {city, progress} = groups.find(group => group.id === region);
+    list.append(cityCard(city, progress), ...city.stamps.map(stamp => stampCard(stamp, region)));
   }
 
   function load() {
@@ -187,28 +260,32 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
     render();
     request = loadCatalog().then(data => {
       catalog = data;
-      reconcile();
+      render();
     }).catch(() => {
       failed = true;
       render();
     }).finally(() => { request = undefined; });
   }
 
-  open.addEventListener('click', () => {
+  function show() {
     view = 'city';
     feedback.textContent = '';
     dialog.showModal();
     render();
     load();
-  });
+  }
+
+  open.addEventListener('click', show);
+  outing.addEventListener('click', show);
   cityTab.addEventListener('click', () => { view = 'city'; render(); });
   earnedTab.addEventListener('click', () => { view = 'earned'; render(); });
   window.addEventListener('storage', event => {
-    if (event.key === null) earned = {};
-    if (event.key === awardKey) {
-      earned = readAwards();
-      reconcile();
-    }
+    if (event.key?.startsWith(visitPrefix)) checkIns = {...checkIns, ...readCheckIns()};
+    else if (event.key === null) {
+      checkIns = readCheckIns();
+      oldAwards = readOldAwards();
+    } else return;
+    render();
   });
 
   load();
@@ -218,8 +295,12 @@ export function mountAchievements({loadCatalog, viewOnMap}) {
       render();
     },
     updateVisits(next) {
-      visits = next;
-      return reconcile();
+      legacy = next;
+      render();
+    },
+    logVisit,
+    visited(stamp, spot) {
+      return Boolean(checkIns[spotKey(stamp, spot)]);
     },
   };
 }
