@@ -2,7 +2,6 @@ const sourceId = 'territories';
 const legacyVisitsKey = 'map-modes-territory-visits-v1';
 const visitsKey = 'map-modes-territory-visits-v2';
 const visibilityKey = 'map-modes-territories-visible';
-const goal = 3;
 const earthRadius = 6378137;
 const radians = Math.PI / 180;
 const legacyRadius = 175;
@@ -55,7 +54,6 @@ export function recordVisit(days, date) {
 }
 
 export function territoryStatus(days) {
-  if (days.length >= goal) return 'claimed';
   return days.length ? 'visited' : 'unvisited';
 }
 
@@ -128,15 +126,13 @@ export function mountTerritories(map, getBounds, color, onVisitsChange) {
     paint: {'fill-color': color, 'fill-opacity': ['interpolate', ['linear'], ['get', 'days'], ...heatStops.flat()]}}, 'city-names');
 
   const outlines = [
-    ['unvisited', .34, 1.1, null],
-    ['visited', .92, 1.8, [2.5, 2]],
-    ['claimed', 1, 2.1, null],
+    ['unvisited', .34, 1.1],
+    ['visited', .92, 1.8],
   ];
-  for (const [state, opacity, width, dash] of outlines) {
+  for (const [state, opacity, width] of outlines) {
     map.addLayer({id: `territory-${state}`, type: 'line', source: sourceId,
       filter: ['==', ['get', 'state'], state],
-      paint: {'line-color': color, 'line-opacity': opacity, 'line-width': width,
-        ...(dash ? {'line-dasharray': dash} : {})}}, 'city-names');
+      paint: {'line-color': color, 'line-opacity': opacity, 'line-width': width}}, 'city-names');
   }
   map.addLayer({id: 'territory-selected', type: 'line', source: sourceId,
     filter: ['==', ['get', 'selected'], true],
@@ -185,7 +181,7 @@ export function mountTerritories(map, getBounds, color, onVisitsChange) {
     }
     const days = visits[selection.join(':')] ?? [];
     const counted = days.includes(today());
-    summary.textContent = territoryStatus(days) === 'claimed' ? visitSummary(days) : `${days.length} of ${goal} visit days to claim`;
+    summary.textContent = days.length ? visitSummary(days) : 'First visit';
     log.textContent = counted ? 'Visited today' : 'Log today’s outing';
     log.disabled = counted;
   }
@@ -213,7 +209,7 @@ export function mountTerritories(map, getBounds, color, onVisitsChange) {
 
   function visitSummary(days) {
     const count = days.length;
-    return `${count} visit ${count === 1 ? 'day' : 'days'}${count >= goal ? ' · Claimed' : ''}`;
+    return `${count} visit ${count === 1 ? 'day' : 'days'}`;
   }
 
   function clearInspection() {

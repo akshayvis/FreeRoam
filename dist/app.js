@@ -1,6 +1,6 @@
 import {arteries, categories, highways, layers, minorStreets, styleFor, styles, territoryColor, trails} from './styles.js?v=style-list';
 import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=style-list';
-import {mountTerritories} from './territories.js?v=stamps';
+import {mountTerritories} from './territories.js?v=first-visit';
 import {mountAchievements} from './achievements.js?v=stamps';
 
 const byId = (id) => document.getElementById(id);
