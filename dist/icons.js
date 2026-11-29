@@ -2,10 +2,6 @@
 const glyphs = {
   cafe: 'M6 9h10v5q-5 4-10 0zM16 10h3v3h-3M5 18h13',
   coffee_shop: 'M7 7h10l-2 12H9zM6 7h12M8 5h8M8 12h8',
-  hospital: 'M12 5v14M5 12h14',
-  childrens_hospital: 'M9 12v8m-4-4h8M16 6a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM13 18v-3q3-3 6 0v3',
-  psychiatric_hospital: 'M8 18v-4q-4-4-1-7a6 6 0 0 1 10 4l2 3h-3v4h-4v2M10 10q2-3 4 0',
-  veterans_hospital: 'M8 5h8l2 3v7q-1 3-6 5-5-2-6-5V8zM12 8v7m-3.5-3.5h7',
   landmark: 'M5 9l7-4 7 4zM7 11v6m5-6v6m5-6v6M5 19h14',
   museum: 'M5 8h14v11H5zM8 8V5h8v3M10 19v-6h4v6',
   art_museum: 'M17 15q-3-1-2 2-1 3-6 1-5-2-4-7 1-5 7-5 5 0 7 4 1 4-2 5zM8 11h.1M11 8.5h.1M15 9.5h.1',
@@ -31,8 +27,6 @@ const glyphs = {
   recreation: 'M5 18h14M7 17l2-9h6l2 9M9 13h6',
   playground: 'M5 17l3-9h6l3 9M8 8h6M11 8v6m-2 0h4',
   playground_equipment_supplier: 'M6 7l6-2 6 2v10l-6 2-6-2zm0 0 6 3 6-3m-6 3v9',
-  transit: 'M7 6h10v10H7zM7 12h10M9 17l-2 2m8-2 2 2',
-  train_station: 'M6 7l6-3 6 3M7 9h10v7H7zM7 13h10m-8 4-2 2m8-2 2 2',
   viewpoint: 'M5 17l5-8 3 4 2-3 4 7zM16 6h.1',
   beach: 'M5 12q7-9 14 0zm7 0v5m-7 1q2-2 4 0t4 0 4 0',
 };
@@ -183,7 +177,6 @@ export function drawAreaTitle(value) {
 
 export function featureName(value) {
   if (value === 'cafe') return 'Café';
-  if (value === 'childrens_hospital') return 'Children’s hospital';
   if (value === 'childrens_museum') return 'Children’s museum';
   return value.replaceAll('_', ' ').replace(/^./, (letter) => letter.toUpperCase());
 }

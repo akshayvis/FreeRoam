@@ -1,4 +1,4 @@
-import {geography, placeIconKeys} from './icons.js?v=style-list';
+import {geography, placeIconKeys} from './icons.js?v=sf-pilot';
 
 export const styles = {
   quiet: {
@@ -6,7 +6,7 @@ export const styles = {
     parkLine: '#b3c9a8', minor: '#ffffff', major: '#fffdfa', casing: '#c4beab',
     highway: '#e8d9af', trail: '#7e9b78', ink: '#334b45', halo: '#f5f4eb',
     parkInk: '#3d634b', dot: '#466e60', dotInk: '#fffdfa', font: 'Noto Sans Regular',
-    essentials: ['hospital', 'transit'], discovery: ['library', 'recreation', 'landmark'],
+    essentials: ['landmark', 'library'], discovery: ['recreation', 'viewpoint'],
     minorZoom: 12, trailZoom: 14.2, placeZoom: 11.7, discoveryZoom: 14.7,
     roadLabelZoom: 13.7, neighborhoodZoom: 11.7, parkLabelZoom: 11.7,
   },
@@ -15,7 +15,7 @@ export const styles = {
     parkLine: '#c6ac72', minor: '#fff8e7', major: '#fff9e8', casing: '#c7a779',
     highway: '#a66c17', trail: '#8f6a37', ink: '#3e3429', halo: '#fcf2d7',
     parkInk: '#57462a', dot: '#a66c17', dotInk: '#ffffff', font: 'Noto Sans Bold',
-    essentials: ['hospital', 'transit', 'landmark'], discovery: ['library', 'viewpoint'],
+    essentials: ['landmark'], discovery: ['library', 'viewpoint'],
     minorZoom: 11.8, trailZoom: 13.4, placeZoom: 11.7, discoveryZoom: 14.5,
     roadLabelZoom: 13.25, neighborhoodZoom: 11.6, parkLabelZoom: 12.1,
   },
@@ -24,7 +24,7 @@ export const styles = {
     parkLine: '#315957', minor: '#40536a', major: '#8c9deb', casing: '#4a4180',
     highway: '#f8a7df', trail: '#4d8c84', ink: '#e7e6ff', halo: '#18263a',
     parkInk: '#83c5a9', dot: '#23324c', dotInk: '#b5c3ff', font: 'Noto Sans Bold',
-    essentials: ['transit', 'landmark', 'hospital'], discovery: ['cafe'],
+    essentials: ['landmark'], discovery: ['cafe'],
     minorZoom: 12.1, trailZoom: 15.1,
     placeZoom: 12.1, discoveryZoom: 15.6, roadLabelZoom: 12.7,
     neighborhoodZoom: 11.6, parkLabelZoom: 13.2,
@@ -34,7 +34,7 @@ export const styles = {
     parkLine: '#b8a17d', minor: '#b49a79', major: '#71604d', casing: '#c1a47e',
     highway: '#574b3d', trail: '#8a6e52', ink: '#4a3d31', halo: '#e1c7a1',
     parkInk: '#65583f', dot: '#704b39', dotInk: '#fff2d3', font: 'Noto Sans Bold',
-    essentials: ['viewpoint', 'recreation', 'landmark'], discovery: ['hospital', 'library'],
+    essentials: ['viewpoint', 'recreation', 'landmark'], discovery: ['library'],
     minorZoom: 13.2, trailZoom: 11.8,
     placeZoom: 12.8, discoveryZoom: 14.7, roadLabelZoom: 14.5,
     neighborhoodZoom: 12.1, parkLabelZoom: 11.6,
@@ -45,7 +45,7 @@ export const styles = {
     minor: '#d0d7d7', major: '#edf0e9', casing: '#8d9d98', highway: '#f1e4b7',
     trail: '#d9d4be', ink: '#fffef6', halo: '#3a595c', parkInk: '#f1f2e5',
     dot: '#416876', dotInk: '#f9f5e6', font: 'Noto Sans Bold',
-    essentials: ['transit', 'viewpoint'], discovery: ['landmark', 'recreation'],
+    essentials: ['viewpoint'], discovery: ['landmark', 'recreation'],
     minorZoom: 11.65, trailZoom: 14.5, placeZoom: 13, discoveryZoom: 15,
     roadLabelZoom: 14.4, neighborhoodZoom: 12.25, parkLabelZoom: 12.9,
   },
@@ -54,7 +54,7 @@ export const styles = {
     urban: '#dedbc6', park: '#64824e', parkLine: '#48643b', minor: '#cacbc3',
     major: '#f7f2d9', casing: '#596459', highway: '#e7ba73', trail: '#486343',
     ink: '#f9f6e9', halo: '#283634', parkInk: '#f6f4dc', dot: '#272f31', dotInk: '#f7e9b4',
-    font: 'Noto Sans Bold', essentials: ['hospital', 'transit', 'landmark'],
+    font: 'Noto Sans Bold', essentials: ['landmark'],
     discovery: ['cafe', 'viewpoint'], minorZoom: 11.55, trailZoom: 13.8, placeZoom: 12,
     discoveryZoom: 14.5, roadLabelZoom: 13.8, neighborhoodZoom: 11.8, parkLabelZoom: 12.35,
   },
@@ -63,8 +63,8 @@ export const styles = {
     urban: '#4b3867', park: '#344861', parkLine: '#657696', minor: '#776ba6',
     major: '#c8b8f3', casing: '#635086', highway: '#f0a0b1', trail: '#8da8bc',
     ink: '#f8f0ff', halo: '#2d2144', parkInk: '#c7e8f0', dot: '#30254f', dotInk: '#f5b0d7',
-    font: 'Noto Sans Bold', essentials: ['transit', 'landmark', 'viewpoint'],
-    discovery: ['recreation', 'hospital'], minorZoom: 11.5, trailZoom: 14, placeZoom: 12,
+    font: 'Noto Sans Bold', essentials: ['landmark', 'viewpoint'],
+    discovery: ['recreation'], minorZoom: 11.5, trailZoom: 14, placeZoom: 12,
     discoveryZoom: 14.8, roadLabelZoom: 13.3, neighborhoodZoom: 11.6, parkLabelZoom: 12.35,
   },
   lofi: {
@@ -72,7 +72,7 @@ export const styles = {
     park: '#b5c7bb', parkLine: '#a2b5ab', minor: '#f6edf1', major: '#f4e3df',
     casing: '#baa7c4', highway: '#dfabc1', trail: '#8b788f', ink: '#554360',
     halo: '#ece0ea', parkInk: '#445d55', dot: '#745f81', dotInk: '#fff0f7',
-    font: 'Noto Sans Regular', essentials: ['cafe', 'library'], discovery: ['recreation', 'transit'],
+    font: 'Noto Sans Regular', essentials: ['cafe', 'library'], discovery: ['recreation'],
     minorZoom: 12.1, trailZoom: 13.3, placeZoom: 13.55,
     discoveryZoom: 15, roadLabelZoom: 14.7, neighborhoodZoom: 12.15, parkLabelZoom: 12.25,
   },
@@ -106,7 +106,7 @@ export function styleFor(mode, palette) {
 }
 
 export const categories = {
-  hospital: 'Hospital', transit: 'Transit', library: 'Library', recreation: 'Playground',
+  library: 'Library', recreation: 'Playground',
   landmark: 'Landmark or museum', viewpoint: 'Viewpoint or beach', cafe: 'Café',
 };
 export const highways = ['motorway', 'trunk'];
@@ -155,8 +155,7 @@ function icons(id, mode, s, minzoom, group, detailed, nameZoom) {
       'icon-image': ['concat', mode, '-places-', categoryKey],
       'icon-size': ['interpolate', ['linear'], ['zoom'], 11, .76, 16, 1.06],
       'icon-padding': detailed ? 6 : 13,
-      'symbol-sort-key': ['+', ['match', kind, 'hospital', 0, 'transit', 1, 'landmark', 2,
-        'library', 3, 'viewpoint', 4, 'recreation', 5, 6], ['-', 1, ['get', 'confidence']]],
+      'symbol-sort-key': ['+', ['match', kind, 'landmark', 0, 'library', 1, 'viewpoint', 2, 'recreation', 3, 4], ['-', 1, ['get', 'confidence']]],
       'text-field': detailed ? ['step', ['zoom'], '', nameZoom, name] : '',
       'text-font': [s.font],
       'text-size': 10.5,

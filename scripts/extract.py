@@ -45,11 +45,9 @@ SOURCES = {
               ) AND (subclass IS NULL OR subclass NOT IN ('sidewalk', 'crosswalk'))""", 2),
     "places": ("place", """id, names.primary AS name,
         CASE
-            WHEN taxonomy.primary IN ('hospital', 'childrens_hospital', 'veterans_hospital', 'psychiatric_hospital') THEN 'hospital'
             WHEN taxonomy.primary ILIKE '%playground%' THEN 'recreation'
             WHEN taxonomy.primary IN ('beach', 'scenic_lookout', 'viewpoint') THEN 'viewpoint'
             WHEN taxonomy.primary ILIKE '%museum%' OR taxonomy.primary ILIKE '%landmark%' THEN 'landmark'
-            WHEN taxonomy.primary IN ('train_station', 'subway_station', 'ferry_terminal', 'light_rail_station') THEN 'transit'
             WHEN taxonomy.primary IN ('coffee_shop', 'cafe') THEN 'cafe'
             WHEN taxonomy.primary IN ('library', 'public_library') THEN 'library'
         END AS kind,

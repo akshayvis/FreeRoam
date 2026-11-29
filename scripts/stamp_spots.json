@@ -1,9 +1,30 @@
 {
   "sf": {
-    "Alamo Square": ["Alamo Square", "Alamo Square Playground"],
-    "Duboce Triangle": ["Duboce Park", "Duboce Playground"],
-    "Hayes Valley": ["Patricia's Green", "Hayes Valley Playground"],
-    "South of Market": ["Salesforce Park", "Yerba Buena Gardens", "Victoria Manalo Draves Park", "The Parks at 5M"]
+    "Alamo Square": [
+      "Alamo Square", "Alamo Square Playground",
+      {"name": "Painted Ladies Viewpoint", "kind": "Historic site", "point": [-122.43318, 37.77625], "source": "https://www.sfrecpark.org/Facilities/Facility/Details/Alamo-Square-323"},
+      {"name": "Bi-Rite Market", "kind": "Shop", "point": [-122.437538, 37.774803], "source": "https://biritemarket.com/locations/"}
+    ],
+    "Duboce Triangle": [
+      "Duboce Park", "Duboce Playground",
+      {"name": "Books & Bookshelves", "kind": "Shop", "point": [-122.430931, 37.767727], "source": "https://booksandbookshelves.com/"},
+      {"name": "Duboce Park Cafe", "kind": "Café", "point": [-122.431564, 37.769241], "source": "https://parkcafelife.com/locations/duboce-park-cafe/"}
+    ],
+    "Hayes Valley": [
+      "Patricia's Green", "Hayes Valley Playground",
+      {"name": "Ritual Coffee at PROXY", "kind": "Café", "point": [-122.424248, 37.776417], "source": "https://ritualcoffee.com/location/hayes-valley/"},
+      {"name": "Chez Maman West", "kind": "Restaurant", "point": [-122.423149, 37.776974], "source": "https://www.chezmamanrestos.com/location/hayes-valley/"}
+    ],
+    "Lower Haight": [
+      {"name": "Café International", "kind": "Café", "point": [-122.430756, 37.772171], "source": "https://media.api.sf.gov/documents/LBP_Annual_Report_2020-21.pdf"},
+      {"name": "Peacock Lounge", "kind": "Landmark", "point": [-122.431412, 37.772045], "source": "https://sfpeacock.org/contact-us/"},
+      {"name": "Dumpling Union", "kind": "Restaurant", "point": [-122.431808, 37.772152], "source": "https://dumplingunionhaightst.fronteats.com/"}
+    ],
+    "South of Market": [
+      "Salesforce Park", "Yerba Buena Gardens", "Victoria Manalo Draves Park", "The Parks at 5M",
+      {"name": "Old U.S. Mint", "kind": "Historic site", "point": [-122.405861, 37.782818], "source": "https://ohp.parks.ca.gov/ListedResources/Detail/875"},
+      {"name": "Metreon", "kind": "Shopping center", "point": [-122.403389, 37.784306], "source": "https://www.shoppingmetreon.com/visit/"}
+    ]
   },
   "nyc": {
     "Brighton Beach": [["Brighton Beach 3Rd Street", "Brighton Beach at Brighton 3rd Street"], "Brighton Playground", "Grady Playground", "Babi Yar Triangle Playground"],

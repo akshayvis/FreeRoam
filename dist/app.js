@@ -1,5 +1,5 @@
-import {arteries, categories, highways, layers, minorStreets, styleFor, styles, trails} from './styles.js?v=explored-areas';
-import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=style-list';
+import {arteries, categories, highways, layers, minorStreets, styleFor, styles, trails} from './styles.js?v=sf-pilot';
+import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=sf-pilot';
 import {mountAchievements, tierColors} from './achievements.js?v=explored-areas';
 
 const byId = (id) => document.getElementById(id);
@@ -122,7 +122,7 @@ async function loadCompressedJson(path, signal) {
 
 function loadData(region, layer, signal) {
   const folder = region === 'sf' ? '' : `${region}/`;
-  return loadCompressedJson(`data/${folder}${layer}.geojson.gz`, signal);
+  return loadCompressedJson(`data/${folder}${layer}.geojson.gz${layer === 'places' ? '?v=sf-pilot' : ''}`, signal);
 }
 
 async function loadRegion(region, signal) {
@@ -585,7 +585,7 @@ async function start() {
   const requested = new URLSearchParams(location.search).get('city');
   activeRegion = Object.hasOwn(regions, requested) ? requested : 'sf';
   achievements = mountAchievements({
-    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=explored-areas'),
+    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=sf-pilot'),
     viewOnMap: viewStampOnMap,
     onProgressChange() {
       refreshExploredAreas();

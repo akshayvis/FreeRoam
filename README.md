@@ -11,7 +11,7 @@ FreeRoam is an interactive city map built on [Overture Maps](https://overturemap
 - **Detail** — Open **Settings → Map detail** to choose **Minimal** or **Detailed** for any style. Classic starts in Minimal. Each style’s preference is saved in your browser.
 - **Places** — Select an icon to see its name and category, or search the selected city by place name or category.
 - **Achievements** — Choose **Log an outing** or open **Profile**. A first outing in a listed area earns Explorer. Check off half the curated spots, rounded up, for Silver and every spot for Gold. Each stamp has a mini-map with filled dots for visited spots. **Find on map** shows the whole area. Select a spot name in the checklist to open its pin. Earlier territory check-ins can count toward Explorer. **All earned** shows each tier’s date, with progress saved in this browser.
-- **City badges** — Earn Explorer in any listed area to get City Explorer. City Silver and Gold require that tier or higher in every listed area.
+- **City badges** — Earn Explorer in any listed area to get City Explorer. City Silver and Gold require that tier or higher in every current area. A new area can make a previously earned city tier inactive until you meet the updated requirements.
 - **Explored areas** — Use **Show explored areas** to shade each earned area on the map in its highest tier color. Toggle the layer off to return to the base map.
 
 ## Run locally
@@ -30,6 +30,8 @@ The app uses regional extracts of Overture’s `2026-11-18.0` release. Transport
 
 Each city loads its own compressed GeoJSON on demand. San Francisco is about 1.7 MB compressed, Chennai is about 4.3 MB, and New York City is about 11.3 MB. Coverage follows regional bounding boxes. The Chennai extract includes a small buffer around the city boundary. Place search covers selected categories and reflects the source snapshot. The app focuses on 2D exploration and place discovery.
 
+**Place selection.** To keep the app lightweight, the general place extract excludes hospitals and ordinary transit stations. A monumental station can be included as a curated, loggable stamp spot. The San Francisco pilot also curates historic sites, cafés, restaurants, shops, and a shopping center in the stamp checklists. An exterior visit counts at commercial stops, with no purchase required.
+
 ### Regenerate an extract
 
 The [extraction script](scripts/extract.py) queries Overture’s public GeoParquet through DuckDB using the [region configuration](dist/data/regions.json). It requires internet access for the data and DuckDB extensions.
@@ -42,7 +44,7 @@ python3 -m venv .venv
 
 Omit both filters to regenerate all extracts. Output is written under `dist/data/`.
 
-Rebuild the stamp catalog after updating the extracts. The [curated spot list](scripts/stamp_spots.json) selects destinations by name from Overture's parks and places. The builder validates that each spot's map point is inside the corresponding area boundary. The legacy snapshot supports carrying over older Explorer progress.
+Rebuild the stamp catalog after updating the extracts. The [curated spot list](scripts/stamp_spots.json) selects destinations by name from Overture's parks and places or specifies a reviewed check-in point with an operator or public source. The builder validates that every point is inside its area boundary. The legacy snapshot carries over older Explorer progress.
 
 ```sh
 .venv/bin/python -m pip install 'shapely==2.0.7'

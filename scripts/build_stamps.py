@@ -7,13 +7,16 @@ from collections import defaultdict
 from pathlib import Path
 
 from shapely import make_valid, union_all
-from shapely.geometry import shape
+from shapely.geometry import Point, shape
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "dist/data"
 KINDS = {"park": "Park", "garden": "Garden", "nature_reserve": "Nature area",
          "recreation_ground": "Recreation ground", "recreation": "Playground",
          "viewpoint": "Scenic spot", "landmark": "Landmark", "library": "Library"}
+CURATED_KINDS = set(KINDS.values()) | {
+    "Café", "Restaurant", "Shop", "Shopping center", "Historic site", "Train station"
+}
 
 
 def load(folder, layer):
@@ -46,6 +49,23 @@ def mini_map(boundary, spots):
     return {"outline": outline, "pins": [project(*spot["point"]) for spot in spots]}
 
 
+def resolve_spot(item, candidates, boundary):
+    if isinstance(item, dict):
+        label, kind = item["name"], item["kind"]
+        if kind not in CURATED_KINDS:
+            raise ValueError(f"Unsupported spot type for {label}: {kind}")
+        point = Point(item["point"])
+        if boundary.covers(point):
+            return label, label, kind, point
+    else:
+        source, label = (item, item) if isinstance(item, str) else item
+        for geometry, kind in candidates[source]:
+            point = geometry.representative_point()
+            if boundary.covers(point):
+                return source, label, KINDS[kind], point
+    raise ValueError(f"{label} is missing or outside the area")
+
+
 def build_city(region, selections, previous):
     folder = DATA if region == "sf" else DATA / region
     boundaries = defaultdict(list)
@@ -68,18 +88,15 @@ def build_city(region, selections, previous):
         spot_ids = set()
         spots = []
         for item in names:
-            source, label = (item, item) if isinstance(item, str) else item
-            for geometry, kind in candidates[source]:
-                point = geometry.representative_point()
-                if boundary.covers(point):
-                    break
-            else:
-                raise ValueError(f"{region}/{name}: {source} is missing or outside the area")
+            try:
+                source, label, kind, point = resolve_spot(item, candidates, boundary)
+            except ValueError as error:
+                raise ValueError(f"{region}/{name}: {error}") from error
             spot_id = key(source)
             if spot_id in spot_ids:
                 raise ValueError(f"{region}/{name}: duplicate spot {source}")
             spot_ids.add(spot_id)
-            spots.append({"id": spot_id, "name": label, "kind": KINDS[kind],
+            spots.append({"id": spot_id, "name": label, "kind": kind,
                           "point": [round(point.x, 6), round(point.y, 6)]})
 
         old = existing.get(name, {})
