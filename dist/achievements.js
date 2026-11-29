@@ -220,6 +220,7 @@ export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
     const checkpoint = reached >= progress.silverTarget ? 'All spots for Gold' : `${progress.silverTarget} for Silver`;
     const label = el('p', 'stamp-state', reached === total
       ? `${total} of ${total} spots visited`
+      : total === 1 ? 'Visit the featured spot for Silver and Gold'
       : `${reached} of ${total} spots visited · ${checkpoint}`);
     const meter = el('progress', 'spot-meter');
     meter.setAttribute('aria-label', `${stamp.name} spots visited`);
@@ -349,7 +350,7 @@ export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
       return (catalog?.[region]?.stamps ?? []).flatMap(stamp => {
         const {dates} = progressFor(stamp);
         const tier = tiers.findLast(name => dates[name]);
-        return tier ? [{boundary: stamp.boundary, tier}] : [];
+        return tier ? [{stamp, tier}] : [];
       });
     },
     logVisit,

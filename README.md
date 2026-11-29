@@ -10,7 +10,7 @@ FreeRoam is an interactive city map built on [Overture Maps](https://overturemap
 - **Styles** — Classic, Local, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, and Lo-fi. Switching styles preserves the current center and zoom. The **Map key** explains each style’s symbols. Local uses golden amber in San Francisco, Giants-inspired blue, red, and white in NYC, and CSK-inspired yellow and blue in Chennai.
 - **Detail** — Open **Settings → Map detail** to choose **Minimal** or **Detailed** for any style. Classic starts in Minimal. Each style’s preference is saved in your browser.
 - **Places** — Select an icon to see its name and category, or search the selected city by place name or category.
-- **Achievements** — Choose **Log an outing** or open **Profile**. A first outing in a listed area earns Explorer. Check off half the curated spots, rounded up, for Silver and every spot for Gold. Each stamp has a mini-map with filled dots for visited spots. **Find on map** shows the whole area. Select a spot name in the checklist to open its pin. Earlier territory check-ins can count toward Explorer. **All earned** shows each tier’s date, with progress saved in this browser.
+- **Achievements** — Choose **Log an outing** or open **Profile**. A first outing in a listed area earns Explorer. Check off half the curated spots, rounded up, for Silver and every spot for Gold. Designated park stamps can use a single spot, which earns Silver and Gold together. Each stamp has a mini-map with filled dots for visited spots. **Find on map** shows the whole area. Select a spot name in the checklist to open its pin. Earlier territory check-ins can count toward Explorer. **All earned** shows each tier’s date, with progress saved in this browser.
 - **City badges** — Earn Explorer in any listed area to get City Explorer. City Silver and Gold require that tier or higher in every current area. A new area can make a previously earned city tier inactive until you meet the updated requirements.
 - **Explored areas** — Use **Show explored areas** to shade each earned area on the map in its highest tier color. Toggle the layer off to return to the base map.
 
@@ -44,7 +44,7 @@ python3 -m venv .venv
 
 Omit both filters to regenerate all extracts. Output is written under `dist/data/`.
 
-Rebuild the stamp catalog after updating the extracts. The [curated spot list](scripts/stamp_spots.json) selects destinations by name from Overture's parks and places or specifies a reviewed check-in point with an operator or public source. The builder validates that every point is inside its area boundary. The legacy snapshot carries over older Explorer progress.
+Rebuild the stamp catalog after updating the extracts. The [curated spot list](scripts/stamp_spots.json) selects destinations by name from Overture's parks and places or specifies a reviewed check-in point. Stamp outlines can come from the district extract, selected park footprints, or [additional San Francisco division areas](scripts/sf_stamp_boundaries.geojson). The builder validates that every point is inside its area boundary. The legacy snapshot carries over older Explorer progress.
 
 ```sh
 .venv/bin/python -m pip install 'shapely==2.0.7'

@@ -1,6 +1,6 @@
 import {arteries, categories, highways, layers, minorStreets, styleFor, styles, trails} from './styles.js?v=sf-pilot';
 import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=sf-pilot';
-import {mountAchievements, tierColors} from './achievements.js?v=explored-areas';
+import {mountAchievements, tierColors} from './achievements.js?v=sf-stamp-expansion';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -192,15 +192,18 @@ function readExploredVisibility() {
 
 function refreshExploredAreas() {
   if (!ready) return;
-  const tiers = new Map(achievements.exploredAreas().map(({boundary, tier}) => [boundary, tier]));
-  const features = exploredVisible ? activeDistricts.features
-    .filter(feature => tiers.has(feature.properties.name))
-    .map(feature => ({...feature, properties: {tier: tiers.get(feature.properties.name)}})) : [];
+  const features = exploredVisible ? achievements.exploredAreas().flatMap(({stamp, tier}) =>
+    stampOutlineFeatures(stamp).map(feature => ({...feature, properties: {tier}}))) : [];
   map.getSource('explored-areas').setData({type: 'FeatureCollection', features});
   exploredToggle.textContent = exploredVisible ? 'Hide explored areas' : 'Show explored areas';
   exploredCheckbox.checked = exploredVisible;
   byId('explored-key').hidden = !exploredVisible;
   byId('explored-empty').hidden = features.length > 0;
+}
+
+function stampOutlineFeatures(stamp) {
+  if (stamp.geometry) return [{type: 'Feature', geometry: stamp.geometry, properties: {name: stamp.boundary}}];
+  return activeDistricts.features.filter(feature => feature.properties.name === stamp.boundary);
 }
 
 function setExploredVisibility(visible) {
@@ -224,7 +227,7 @@ function clearStampOutline() {
 async function viewStampOnMap(regionId, stamp, spot) {
   if (activeRegion !== regionId) await switchRegion(regionId);
   if (activeRegion !== regionId || loadingRegion) throw new Error('Stamp city unavailable');
-  const features = activeDistricts.features.filter(feature => feature.properties.name === stamp.boundary);
+  const features = stampOutlineFeatures(stamp);
   map.getSource('stamp-outline').setData({type: 'FeatureCollection', features});
   activeStamp = stamp;
   renderStampSpots();
@@ -585,7 +588,7 @@ async function start() {
   const requested = new URLSearchParams(location.search).get('city');
   activeRegion = Object.hasOwn(regions, requested) ? requested : 'sf';
   achievements = mountAchievements({
-    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=sf-pilot'),
+    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=sf-stamp-expansion'),
     viewOnMap: viewStampOnMap,
     onProgressChange() {
       refreshExploredAreas();

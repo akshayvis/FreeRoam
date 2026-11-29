@@ -24,7 +24,53 @@
       "Salesforce Park", "Yerba Buena Gardens", "Victoria Manalo Draves Park", "The Parks at 5M",
       {"name": "Old U.S. Mint", "kind": "Historic site", "point": [-122.405861, 37.782818], "source": "https://ohp.parks.ca.gov/ListedResources/Detail/875"},
       {"name": "Metreon", "kind": "Shopping center", "point": [-122.403389, 37.784306], "source": "https://www.shoppingmetreon.com/visit/"}
-    ]
+    ],
+    "Chinatown": [
+      {"name": "Chinese Historical Society of America Museum", "kind": "Landmark", "point": [-122.408844, 37.793865]},
+      {"name": "Willie “Woo Woo” Wong Playground", "kind": "Playground", "point": [-122.407084, 37.7936]},
+      {"name": "Waverly Place", "kind": "Historic site", "point": [-122.406982, 37.79459]}
+    ],
+    "Noe Valley": [
+      {"name": "Noe Valley Town Square", "kind": "Park", "point": [-122.42898, 37.751383]},
+      {"name": "Omnivore Books", "kind": "Shop", "point": [-122.426773, 37.747623]},
+      {"name": "Sally Brunn Branch Library", "kind": "Library", "point": [-122.435066, 37.75029]}
+    ],
+    "Mission Bay": [
+      {"name": "Bayfront Park", "kind": "Park", "point": [-122.38565, 37.768338]},
+      {"name": "Mission Bay Commons", "kind": "Park", "point": [-122.387981, 37.770984]},
+      {"name": "Mariposa Park", "kind": "Park", "point": [-122.391614, 37.764597]}
+    ],
+    "Bernal Heights": [
+      {"name": "Bernal Heights Park", "kind": "Park", "point": [-122.41347, 37.743439]},
+      {"name": "Precita Park", "kind": "Park", "point": [-122.41209, 37.747093]},
+      {"name": "Bernal Heights Branch Library", "kind": "Library", "point": [-122.416122, 37.738811]}
+    ],
+    "Glen Park": [
+      {"name": "Billy Goat Hill", "kind": "Park", "point": [-122.433269, 37.741409]},
+      {"name": "Glen Park Greenway", "kind": "Park", "point": [-122.435417, 37.733997]},
+      {"name": "Glen Park Branch Library", "kind": "Library", "point": [-122.433914, 37.734043]}
+    ],
+    "Visitacion Valley": [
+      {"name": "Visitacion Valley Greenway", "kind": "Park", "point": [-122.40583, 37.714732]},
+      {"name": "Little Hollywood Park", "kind": "Park", "point": [-122.398147, 37.71002]},
+      {"name": "Visitacion Valley Branch Library", "kind": "Library", "point": [-122.407814, 37.712543]}
+    ],
+    "Civic Center": [
+      {"name": "Civic Center Plaza", "kind": "Park", "point": [-122.41757, 37.779247]},
+      {"name": "War Memorial Court", "kind": "Park", "point": [-122.421074, 37.779083]},
+      {"name": "Pioneer Monument", "kind": "Landmark", "point": [-122.415993, 37.779694]}
+    ],
+    "Little Saigon": [
+      {"name": "Saigon Sandwich", "kind": "Restaurant", "point": [-122.417427, 37.783112]},
+      {"name": "Hà Nam Ninh", "kind": "Restaurant", "point": [-122.417786, 37.78429]}
+    ],
+    "Panhandle": [
+      {"name": "William McKinley Statue", "kind": "Landmark", "point": [-122.44175, 37.773033]},
+      {"name": "Panhandle Playground", "kind": "Playground", "point": [-122.447906, 37.772026]}
+    ],
+    "Golden Gate Park": {"name": "Golden Gate Park", "park": true, "spots": [{"name": "Conservatory of Flowers exterior", "kind": "Historic site", "point": [-122.460213, 37.772469], "source": "https://www.sfrecpark.org/1116/Golden-Gate-Park-Points-of-Interest"}]},
+    "Presidio of San Francisco": {"name": "The Presidio", "park": true, "spots": [{"name": "Presidio Tunnel Tops", "kind": "Scenic spot", "point": [-122.456505, 37.802715], "source": "https://presidio.gov/explore/attractions/presidio-tunnel-tops"}]},
+    "Glen Canyon Park": {"name": "Glen Canyon Park", "park": true, "spots": [{"name": "Elk and Chenery park entrance", "kind": "Park", "point": [-122.44018, 37.73512], "source": "https://www.sfrecpark.org/Facilities/Facility/Details/Glen-Canyon-Park-336"}]}
   },
   "nyc": {
     "Brighton Beach": [["Brighton Beach 3Rd Street", "Brighton Beach at Brighton 3rd Street"], "Brighton Playground", "Grady Playground", "Babi Yar Triangle Playground"],

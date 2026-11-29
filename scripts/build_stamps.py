@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from shapely import make_valid, union_all
-from shapely.geometry import Point, shape
+from shapely.geometry import Point, mapping, shape
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "dist/data"
@@ -71,20 +71,33 @@ def build_city(region, selections, previous):
     boundaries = defaultdict(list)
     for feature in load(folder, "districts"):
         boundaries[feature["properties"]["name"]].append(make_valid(shape(feature["geometry"])))
+    custom_boundaries = defaultdict(list)
+    if region == "sf":
+        extra = json.loads((ROOT / "scripts/sf_stamp_boundaries.geojson").read_text())
+        for feature in extra["features"]:
+            name = feature["properties"]["name"]
+            custom_boundaries[name].append(make_valid(shape(feature["geometry"])))
     candidates = defaultdict(list)
     for layer in ("parks", "places"):
         for feature in load(folder, layer):
             props = feature["properties"]
+            selection = selections.get(props.get("name"))
+            if layer == "parks" and props["kind"] == "park" and isinstance(selection, dict) and selection.get("park"):
+                custom_boundaries[props["name"]].append(make_valid(shape(feature["geometry"])))
             if props.get("name") and props["kind"] in KINDS:
                 geometry = shape(feature["geometry"])
                 candidates[props["name"]].append((geometry, props["kind"]))
 
     existing = {stamp["boundary"]: stamp for stamp in previous["stamps"]}
     stamps = []
-    for name, names in selections.items():
-        if len(names) < 2 or name not in boundaries:
-            raise ValueError(f"{region}: need a boundary and at least two spots for {name}")
-        boundary = union_all(boundaries[name])
+    for name, selection in selections.items():
+        park = isinstance(selection, dict) and selection.get("park", False)
+        names = selection["spots"] if park else selection
+        outlines = custom_boundaries.get(name, boundaries.get(name))
+        minimum = 1 if park else 2
+        if not outlines or len(names) < minimum:
+            raise ValueError(f"{region}: need a boundary and at least {minimum} spot(s) for {name}")
+        boundary = union_all(outlines)
         spot_ids = set()
         spots = []
         for item in names:
@@ -104,13 +117,18 @@ def build_city(region, selections, previous):
         kind = "Zone" if label != name else "Neighborhood"
         if region == "bentonville":
             label, kind = "Bentonville Parks & Trails", "Area"
+        elif park:
+            label, kind = selection["name"], "Park"
         else:
             label, kind = old.get("name", label), old.get("kind", kind)
-        stamps.append({"id": old.get("id", f"{region}/{key(name)}"),
+        stamp = {"id": old.get("id", f"{region}/{key(name)}"),
                        "name": label, "kind": kind,
                        "boundary": name, "bounds": old.get("bounds", list(boundary.bounds)),
                        "legacyCells": old.get("cells", []), "spots": spots,
-                       "preview": mini_map(boundary, spots)})
+                       "preview": mini_map(boundary, spots)}
+        if name in custom_boundaries:
+            stamp["geometry"] = mapping(boundary)
+        stamps.append(stamp)
     return {"name": previous["name"], "stamps": stamps}
 
 
