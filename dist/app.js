@@ -1,6 +1,6 @@
 import {arteries, categories, highways, layers, minorStreets, styleFor, styles, trails} from './styles.js?v=sf-pilot';
 import {drawAreaTitle, drawIcon, featureName, geography, placeIconKeys} from './icons.js?v=sf-pilot';
-import {mountAchievements, tierColors} from './achievements.js?v=sf-stamp-expansion';
+import {mountAchievements, tierColors} from './achievements.js?v=checklist-review';
 
 const byId = (id) => document.getElementById(id);
 const search = byId('search');
@@ -579,7 +579,7 @@ async function start() {
     }
   });
 
-  const response = await fetch('data/regions.json?v=spot-tiers');
+  const response = await fetch('data/regions.json?v=checklist-review');
   if (!response.ok) throw new Error('City index is unavailable');
   regions = await response.json();
   for (const [id, {name, optionLabel}] of Object.entries(regions)) {
@@ -588,7 +588,7 @@ async function start() {
   const requested = new URLSearchParams(location.search).get('city');
   activeRegion = Object.hasOwn(regions, requested) ? requested : 'sf';
   achievements = mountAchievements({
-    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=sf-stamp-expansion'),
+    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=checklist-review'),
     viewOnMap: viewStampOnMap,
     onProgressChange() {
       refreshExploredAreas();

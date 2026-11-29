@@ -79,43 +79,6 @@
       "ink": "#192d54"
     }
   },
-  "bentonville": {
-    "name": "Bentonville, AR",
-    "bounds": [
-      -94.31,
-      36.275,
-      -94.115,
-      36.454
-    ],
-    "center": [
-      -94.214,
-      36.369
-    ],
-    "zoom": [
-      12.0,
-      12.5
-    ],
-    "preview": [
-      -94.25,
-      36.346,
-      -94.18,
-      36.402
-    ],
-    "areaNames": [
-      "Bentonville",
-      "Centerton",
-      "Rogers",
-      "Pea Ridge"
-    ],
-    "local": {
-      "caption": "Razorback cardinal",
-      "accent": "#a41f35",
-      "water": "#cbd4df",
-      "land": "#f9e8ea",
-      "park": "#e7b9c3",
-      "ink": "#592438"
-    }
-  },
   "chennai": {
     "name": "Chennai, India",
     "bounds": [

@@ -1,12 +1,12 @@
 {
   "sf": {
     "Alamo Square": [
-      "Alamo Square", "Alamo Square Playground",
-      {"name": "Painted Ladies Viewpoint", "kind": "Historic site", "point": [-122.43318, 37.77625], "source": "https://www.sfrecpark.org/Facilities/Facility/Details/Alamo-Square-323"},
-      {"name": "Bi-Rite Market", "kind": "Shop", "point": [-122.437538, 37.774803], "source": "https://biritemarket.com/locations/"}
+      {"name": "Painted Ladies Viewpoint", "mergedFrom": ["alamo-square", "alamo-square-playground"], "kind": "Historic site", "point": [-122.43318, 37.77625], "source": "https://www.sfrecpark.org/Facilities/Facility/Details/Alamo-Square-323"},
+      {"name": "Bi-Rite Market", "kind": "Shop", "point": [-122.437538, 37.774803], "source": "https://biritemarket.com/locations/"},
+      {"name": "William Westerfeld House exterior", "kind": "Historic site", "point": [-122.43644, 37.777271], "source": "https://commissions.sfplanning.org/hpcpackets/2013.1334U.pdf"}
     ],
     "Duboce Triangle": [
-      "Duboce Park", "Duboce Playground",
+      {"name": "Duboce Park", "kind": "Park", "point": [-122.43226, 37.769896], "mergedFrom": ["duboce-playground"]},
       {"name": "Books & Bookshelves", "kind": "Shop", "point": [-122.430931, 37.767727], "source": "https://booksandbookshelves.com/"},
       {"name": "Duboce Park Cafe", "kind": "Café", "point": [-122.431564, 37.769241], "source": "https://parkcafelife.com/locations/duboce-park-cafe/"}
     ],
@@ -68,9 +68,22 @@
       {"name": "William McKinley Statue", "kind": "Landmark", "point": [-122.44175, 37.773033]},
       {"name": "Panhandle Playground", "kind": "Playground", "point": [-122.447906, 37.772026]}
     ],
-    "Golden Gate Park": {"name": "Golden Gate Park", "park": true, "spots": [{"name": "Conservatory of Flowers exterior", "kind": "Historic site", "point": [-122.460213, 37.772469], "source": "https://www.sfrecpark.org/1116/Golden-Gate-Park-Points-of-Interest"}]},
-    "Presidio of San Francisco": {"name": "The Presidio", "park": true, "spots": [{"name": "Presidio Tunnel Tops", "kind": "Scenic spot", "point": [-122.456505, 37.802715], "source": "https://presidio.gov/explore/attractions/presidio-tunnel-tops"}]},
-    "Glen Canyon Park": {"name": "Glen Canyon Park", "park": true, "spots": [{"name": "Elk and Chenery park entrance", "kind": "Park", "point": [-122.44018, 37.73512], "source": "https://www.sfrecpark.org/Facilities/Facility/Details/Glen-Canyon-Park-336"}]}
+    "Golden Gate Park": {"name": "Golden Gate Park", "park": true, "spots": [
+      {"name": "Conservatory of Flowers exterior", "kind": "Historic site", "point": [-122.460213, 37.772469], "source": "https://www.sfrecpark.org/1116/Golden-Gate-Park-Points-of-Interest"},
+      {"name": "Music Concourse", "kind": "Park", "point": [-122.467684, 37.770488], "source": "https://sfrecpark.org/1116/Golden-Gate-Park-Points-of-Interest"},
+      {"name": "Blue Heron Lake by the boathouse", "kind": "Scenic spot", "point": [-122.47718, 37.770618], "source": "https://sfrecpark.org/facilities/facility/details/Blue-Heron-Lake-410"},
+      {"name": "Dutch Windmill", "kind": "Historic site", "point": [-122.509415, 37.770409], "source": "https://sfrecpark.org/1116/Golden-Gate-Park-Points-of-Interest"}
+    ]},
+    "Presidio of San Francisco": {"name": "The Presidio", "park": true, "spots": [
+      {"name": "Presidio Tunnel Tops", "kind": "Scenic spot", "point": [-122.456505, 37.802715], "source": "https://presidio.gov/explore/attractions/presidio-tunnel-tops"},
+      {"name": "Crissy Field East Beach", "kind": "Scenic spot", "point": [-122.450653, 37.806366], "source": "https://presidio.gov/explore/attractions/crissy-field"},
+      {"name": "El Polín Spring", "kind": "Historic site", "point": [-122.4552, 37.793056], "source": "https://presidio.gov/explore/attractions/el-polin-spring"},
+      {"name": "Golden Gate Overlook", "kind": "Scenic spot", "point": [-122.477112, 37.803463], "source": "https://presidio.gov/explore/attractions/golden-gate-overlook"}
+    ]},
+    "Glen Canyon Park": {"name": "Glen Canyon Park", "park": true, "spots": [
+      {"name": "Elk and Chenery park entrance", "kind": "Park", "point": [-122.44018, 37.73512], "source": "https://www.sfrecpark.org/Facilities/Facility/Details/Glen-Canyon-Park-336"},
+      {"name": "Islais Creek Trail", "kind": "Scenic spot", "point": [-122.445374, 37.742908], "source": "https://www.sfrecpark.org/Facilities/Facility/Details/Glen-Canyon-Trails-399"}
+    ]}
   },
   "nyc": {
     "Brighton Beach": [["Brighton Beach 3Rd Street", "Brighton Beach at Brighton 3rd Street"], "Brighton Playground", "Grady Playground", "Babi Yar Triangle Playground"],
@@ -79,12 +92,9 @@
     "Forest Hills": ["Yellowstone Municipal Park", "MacDonald Park", "Ehrenreich-Austin Playground", "Arbor Close Park", "Forest Close Park"],
     "Fort Greene": ["Fort Greene Park", "Commodore Barry Park", "Cuyler Gore Park", "South Oxford Park", "Betty Carter Park"],
     "Greenpoint": ["McCarren Park", "Monsignor McGolrick Park", "Newtown Barge Playground", "Greenpoint Landing Esplanade", "WNYC Transmitter Park"],
-    "Park Slope": ["Washington Park", "Detective Joseph Mayrose Park", "Park Slope Playground", "Old Stone House of Brooklyn"],
+    "Park Slope": ["Detective Joseph Mayrose Park", "Park Slope Playground", {"name": "Old Stone House of Brooklyn", "kind": "Landmark", "point": [-73.984584, 40.67301], "mergedFrom": ["washington-park"]}],
     "Stuy Town": ["Stuyvesant Cove Park", "Murphy Brothers Playground"],
     "Westchester Square": ["Huntington Free Library", "Westchester Square Branch Library"]
-  },
-  "bentonville": {
-    "Bentonville": ["Osage Park", "Compton Gardens", ["Coler MTB Park", "Coler Mountain Bike Preserve"], "Memorial Park", "Citizens Park", ["The Way of Color", "The Way of Color Skyspace"]]
   },
   "chennai": {
     "Zone 1 Tiruvottiyur": ["Thalankuppam Beach", ["Thiruvottiyur Beach Aka Kappal Beach", "Kappal Beach"], "Thiruvottiyur Branch Library"],

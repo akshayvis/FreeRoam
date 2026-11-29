@@ -19,9 +19,16 @@ function spotKey(stamp, spot) {
   return `${stamp.id}/spot/${spot.id}`;
 }
 
+function spotVisitDate(stamp, spot, checkIns) {
+  return datesInOrder([checkIns[spotKey(stamp, spot)],
+    ...(spot.mergedFrom ?? []).map(id => checkIns[spotKey(stamp, {id})])])[0];
+}
+
 export function areaProgress(stamp, checkIns, legacyVisits = {}, oldAwards = {}) {
-  const visited = stamp.spots.filter(spot => validDate(checkIns[spotKey(stamp, spot)]));
-  const placeDates = datesInOrder(visited.map(spot => checkIns[spotKey(stamp, spot)]));
+  const visits = stamp.spots.map(spot => ({spot, date: spotVisitDate(stamp, spot, checkIns)}))
+    .filter(({date}) => date);
+  const visited = visits.map(({spot}) => spot);
+  const placeDates = datesInOrder(visits.map(({date}) => date));
   const previous = stamp.legacyCells.map(id => legacyVisits[id]?.[0]);
   const silverTarget = Math.ceil(stamp.spots.length / 2);
   const dates = {
@@ -179,7 +186,7 @@ export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
   function logVisit(stamp, spot) {
     const entry = spot ? spotKey(stamp, spot) : stamp.id;
     checkIns = {...checkIns, ...readCheckIns()};
-    if (checkIns[entry]) return 'Already logged';
+    if (spot ? spotVisitDate(stamp, spot, checkIns) : checkIns[entry]) return 'Already logged';
     const before = progressFor(stamp).dates;
     const date = currentDate();
     checkIns[entry] = date;
@@ -355,7 +362,7 @@ export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
     },
     logVisit,
     visited(stamp, spot) {
-      return Boolean(checkIns[spotKey(stamp, spot)]);
+      return Boolean(spotVisitDate(stamp, spot, checkIns));
     },
   };
 }

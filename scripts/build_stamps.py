@@ -109,15 +109,20 @@ def build_city(region, selections, previous):
             if spot_id in spot_ids:
                 raise ValueError(f"{region}/{name}: duplicate spot {source}")
             spot_ids.add(spot_id)
-            spots.append({"id": spot_id, "name": label, "kind": kind,
-                          "point": [round(point.x, 6), round(point.y, 6)]})
+            spot = {"id": spot_id, "name": label, "kind": kind,
+                    "point": [round(point.x, 6), round(point.y, 6)]}
+            if isinstance(item, dict) and item.get("mergedFrom"):
+                spot["mergedFrom"] = item["mergedFrom"]
+            spots.append(spot)
+
+        previous_ids = [old_id for spot in spots for old_id in spot.get("mergedFrom", [])]
+        if spot_ids.intersection(previous_ids) or len(previous_ids) != len(set(previous_ids)):
+            raise ValueError(f"{region}/{name}: a merged spot also belongs to another stop")
 
         old = existing.get(name, {})
         label = re.sub(r"^Zone \d+ ", "", name)
         kind = "Zone" if label != name else "Neighborhood"
-        if region == "bentonville":
-            label, kind = "Bentonville Parks & Trails", "Area"
-        elif park:
+        if park:
             label, kind = selection["name"], "Park"
         else:
             label, kind = old.get("name", label), old.get("kind", kind)

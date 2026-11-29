@@ -6,7 +6,7 @@ FreeRoam is an interactive city map built on [Overture Maps](https://overturemap
 
 ## Explore the map
 
-- **Cities** — San Francisco, New York City, Bentonville, and [Chennai, India](https://map-modes-sf.beamingchasm.chatgpt.site/?city=chennai). Each city has a shareable URL, such as [New York City](https://map-modes-sf.beamingchasm.chatgpt.site/?city=nyc).
+- **Cities** — San Francisco, New York City, and [Chennai, India](https://map-modes-sf.beamingchasm.chatgpt.site/?city=chennai). Each city has a shareable URL, such as [New York City](https://map-modes-sf.beamingchasm.chatgpt.site/?city=nyc).
 - **Styles** — Classic, Local, Night Drive, Red Dead Redemption 2, GTA 6, GTA: San Andreas, Spider-Man, and Lo-fi. Switching styles preserves the current center and zoom. The **Map key** explains each style’s symbols. Local uses golden amber in San Francisco, Giants-inspired blue, red, and white in NYC, and CSK-inspired yellow and blue in Chennai.
 - **Detail** — Open **Settings → Map detail** to choose **Minimal** or **Detailed** for any style. Classic starts in Minimal. Each style’s preference is saved in your browser.
 - **Places** — Select an icon to see its name and category, or search the selected city by place name or category.
