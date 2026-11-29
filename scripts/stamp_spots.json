@@ -94,7 +94,17 @@
     "Greenpoint": ["McCarren Park", "Monsignor McGolrick Park", "Newtown Barge Playground", "Greenpoint Landing Esplanade", "WNYC Transmitter Park"],
     "Park Slope": ["Detective Joseph Mayrose Park", "Park Slope Playground", {"name": "Old Stone House of Brooklyn", "kind": "Landmark", "point": [-73.984584, 40.67301], "mergedFrom": ["washington-park"]}],
     "Stuy Town": ["Stuyvesant Cove Park", "Murphy Brothers Playground"],
-    "Westchester Square": ["Huntington Free Library", "Westchester Square Branch Library"]
+    "Westchester Square": ["Huntington Free Library", "Westchester Square Branch Library"],
+    "Central Park": {"name": "Central Park", "park": true, "spots": [
+      {"name": "Bethesda Terrace", "kind": "Historic site", "point": [-73.97114, 40.77389], "source": "https://www.centralparknyc.org/locations/bethesda-terrace"},
+      {"name": "Belvedere Castle exterior", "kind": "Historic site", "point": [-73.96905, 40.77942], "source": "https://www.centralparknyc.org/locations/belvedere-castle"},
+      {"name": "Glen Span Arch · North Woods", "kind": "Scenic spot", "point": [-73.95917, 40.79468], "source": "https://www.centralparknyc.org/locations/glen-span-arch"}
+    ]},
+    "Snug Harbor Cultural Center and Botanical Garden": {"name": "Snug Harbor", "park": true, "spots": [
+      {"name": "Historic Front Lawn", "kind": "Historic site", "point": [-74.101075, 40.64422], "source": "https://snug-harbor.org/things-to-do/relaxation/historic-front-lawn/"},
+      {"name": "Tuscan Garden", "kind": "Garden", "point": [-74.10123, 40.641951], "source": "https://snug-harbor.org/things-to-do/outdoor-exploration/public-gardens/"},
+      {"name": "Wetlands Viewing Platform", "kind": "Scenic spot", "point": [-74.105494, 40.640996], "source": "https://snug-harbor.org/wp-content/uploads/2026/10/Snug-Harbor-Site-Map_FINAL2026.pdf"}
+    ]}
   },
   "chennai": {
     "Zone 1 Tiruvottiyur": ["Thalankuppam Beach", ["Thiruvottiyur Beach Aka Kappal Beach", "Kappal Beach"], "Thiruvottiyur Branch Library"],
@@ -105,7 +115,10 @@
     "Zone 7 Ambattur": [["Millenium park", "Millennium Park"], "Corporation Park Oragadam", ["Mangal Eri park", "Mangal Eri Park"], "Menambedu Lake Park", "Thangal Park"],
     "Zone 8 Anna Nagar": ["Anna Nagar Tower Park", "Bougainvilla Park", "Thirunagar Park", "Mayor Sathiyamoorthy Park", "J Block park"],
     "Zone 9 Teynampet": ["Nageswara Rao Park", "Kotturpuram Park", "Haddows Road Park", "Independence Day Park", ["Marina Beach-Entrance 6", "Marina Beach · Entrance 6"]],
-    "Zone 10 Kodambakkam": ["Natesan Park", "Panagal Park", "Sivan Park", "Jeeva Park", ["Jai Nagar Park, Koyambedu", "Jai Nagar Park"]],
+    "Zone 10 Kodambakkam": [
+      {"name": "Natesan Park", "kind": "Park", "point": [80.236062, 13.037554], "source": "https://cscl.co.in/retrofitting_green_open_spaces/dr-natesan-park"},
+      "Panagal Park", "Sivan Park", "Jeeva Park", ["Jai Nagar Park, Koyambedu", "Jai Nagar Park"]
+    ],
     "Zone 11 Valasaravakkam": ["GCC Park, Ramapuram", "GCC Park, Porur", "TAISHA Park", "Corporation Park Nolambur", "Ramasamy Nagar Children Park"],
     "Zone 12 Alandur": ["Independence Day Park", "AGS Garden Park", "VND Avenue Park", "Metropolitan Chennai Corporation Park"],
     "Zone 13 Adyar": ["Kotturpuram Tree Park", "Indira Nagar Park", ["Elliot's Beach Besant Nagar", "Elliot’s Beach"], "Anna Centenary Library"],

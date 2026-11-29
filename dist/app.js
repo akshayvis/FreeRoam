@@ -588,7 +588,7 @@ async function start() {
   const requested = new URLSearchParams(location.search).get('city');
   activeRegion = Object.hasOwn(regions, requested) ? requested : 'sf';
   achievements = mountAchievements({
-    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=checklist-review'),
+    loadCatalog: () => loadCompressedJson('data/stamps.json.gz?v=nyc-park-stamps'),
     viewOnMap: viewStampOnMap,
     onProgressChange() {
       refreshExploredAreas();
