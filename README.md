@@ -2,7 +2,7 @@
 
 FreeRoam makes exploring your own city feel like a game, with game-inspired maps, curated outings, and collectible stamps.
 
-**[Open FreeRoam](https://freeroam.beamingchasm.chatgpt.site/)** · [Data downloads and attribution](https://freeroam.beamingchasm.chatgpt.site/data/about.html)
+**[Open FreeRoam](https://freeroam-4kga.onrender.com/)** · [Data downloads and attribution](https://freeroam-4kga.onrender.com/data/about.html)
 
 ## Why I built it
 
