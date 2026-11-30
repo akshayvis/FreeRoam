@@ -70,13 +70,14 @@
       "Staten Island"
     ],
     "local": {
-      "caption": "Giants blue, red and white",
-      "accent": "#213f88",
-      "highway": "#a71930",
-      "water": "#809cc9",
-      "land": "#f7f9ff",
-      "park": "#d7e3f6",
-      "ink": "#192d54"
+      "caption": "Knicks blue and orange",
+      "accent": "#006bb6",
+      "highway": "#dc711e",
+      "water": "#17669d",
+      "land": "#e7edf3",
+      "park": "#a7bfad",
+      "ink": "#1d344c",
+      "outing": "#f58426"
     }
   },
   "chennai": {

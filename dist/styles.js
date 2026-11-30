@@ -92,7 +92,7 @@ export function styleFor(mode, palette) {
   if (mode !== 'local' || !palette) return style;
   const {caption, accent, land, water, park} = palette;
   const ink = palette.ink ?? blend('#232627', accent, .30);
-  return {...style, caption, land, water, park, ink,
+  return {...style, caption, land, water, park, ink, outing: palette.outing,
     parkLine: blend(park, accent, .30),
     minor: blend(land, '#ffffff', .67),
     major: blend(land, '#ffffff', .89),

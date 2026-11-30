@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#f7f7f2">
   <title>FreeRoam</title>
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="./app.css?v=explored-areas">
+  <link rel="stylesheet" href="./app.css?v=toolbar-layout">
   <script src="./vendor/maplibre-gl.js" defer></script>
-  <script src="./app.js?v=nyc-park-stamps" type="module"></script>
+  <script src="./app.js?v=nyc-knicks" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -24,20 +24,39 @@
     </div>
   </header>
   <main class="workspace">
-    <aside class="sidebar" aria-labelledby="title">
+    <aside class="sidebar" id="outings-panel" aria-labelledby="title">
       <div class="intro">
-        <h1 id="title">Explore your city.<br class="desktop-break"> Make it yours.</h1>
-        <p>Choose a map style to change what stands out.</p>
+        <h1 id="title">Outings</h1>
+        <p>Find somewhere worth going.</p>
       </div>
-      <fieldset class="style-picker">
-        <legend>Map style</legend>
-      </fieldset>
-      <div class="sidebar-footer">
-        <span class="info-icon" aria-hidden="true">i</span>
-        <p>Select a place icon to reveal its name and category.</p>
-      </div>
+      <div id="featured-outing" aria-live="polite"><p class="outing-note">Loading outings…</p></div>
+      <section id="active-outing" aria-labelledby="outing-title" hidden>
+        <h2 id="outing-title" tabindex="-1"></h2>
+        <p id="outing-progress" class="outing-progress"></p>
+        <p id="outing-goals" class="outing-note"></p>
+        <details id="outing-stops" class="outing-stops">
+          <summary id="outing-stop-summary">Stops</summary>
+          <ol id="outing-stop-list"></ol>
+        </details>
+        <div class="outing-actions">
+          <button id="log-area-outing" class="outing-primary" type="button">Log area outing</button>
+          <button id="fit-outing" class="outing-secondary" type="button">Show whole area</button>
+        </div>
+        <p id="outing-feedback" class="outing-feedback" role="status" tabindex="-1"></p>
+      </section>
+      <button id="browse-outings" class="outing-secondary browse-outings" type="button" aria-haspopup="dialog" disabled>Browse outings <span aria-hidden="true">→</span></button>
     </aside>
-    <section class="map-area" aria-label="Interactive city map" data-style="quiet">
+    <div class="map-column">
+    <div class="style-shortcuts">
+      <button id="toggle-outings" type="button" aria-controls="outings-panel" aria-expanded="true"><span class="outings-panel-icon" aria-hidden="true"></span>Outings</button>
+      <span id="mode-label" class="mode-label" aria-live="polite"></span>
+      <div class="style-options" role="group" aria-label="Map styles">
+        <button id="style-local" type="button" aria-pressed="true"><span class="local-swatch" aria-hidden="true"></span>Local</button>
+        <button id="style-coastal" type="button" aria-pressed="false"><canvas width="180" height="110" data-preview="coastal" aria-hidden="true"></canvas><span>Try GTA 6</span></button>
+        <button id="open-styles" type="button" aria-haspopup="dialog">All styles <span aria-hidden="true">⌄</span></button>
+      </div>
+    </div>
+    <section class="map-area" aria-label="Interactive city map" data-style="local">
       <div id="map"></div>
       <div class="map-top">
         <form class="search" role="search" autocomplete="off">
@@ -49,13 +68,12 @@
           <div id="search-results" class="search-results" hidden></div>
         </form>
         <div class="map-actions">
-          <span class="mode-label" id="mode-label">Classic map</span>
           <details class="map-settings">
             <summary>Settings</summary>
             <div class="settings-panel">
               <fieldset id="density">
                 <legend>Map detail</legend>
-                <p id="density-style">Classic</p>
+                <p id="density-style">Local</p>
                 <label><input type="radio" name="density" value="minimal" aria-label="Minimal"> Minimal</label>
                 <label><input type="radio" name="density" value="detailed" aria-label="Detailed"> Detailed</label>
               </fieldset>
@@ -84,13 +102,27 @@
           <div id="map-legend" aria-label="Map legend"></div>
           <button id="map-key-button" type="button">Map key</button>
           <button id="toggle-explored" type="button" disabled>Show explored areas</button>
-          <button id="open-outing" type="button" aria-haspopup="dialog" disabled>Log an outing</button>
           <button id="clear-stamp" type="button" hidden>Clear stamp outline</button>
         </div>
         <div class="attribution"><a href="https://overturemaps.org/" target="_blank" rel="noopener">© Overture Maps Foundation</a><span aria-hidden="true"> · </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span aria-hidden="true"> · </span><a href="./data/about.html" target="_blank" rel="noopener">Map data</a></div>
       </div>
     </section>
+    </div>
   </main>
+  <dialog class="stamp-profile style-dialog" id="map-styles" aria-labelledby="styles-title">
+    <div class="key-header">
+      <h2 id="styles-title">Map styles</h2>
+      <form method="dialog"><button type="submit" aria-label="Close map styles">×</button></form>
+    </div>
+    <fieldset class="style-picker" aria-label="Choose a map style"></fieldset>
+  </dialog>
+  <dialog class="stamp-profile" id="outings-browser" aria-labelledby="outings-title">
+    <div class="key-header">
+      <h2 id="outings-title">Browse outings</h2>
+      <form method="dialog"><button type="submit" aria-label="Close outings">×</button></form>
+    </div>
+    <div id="outings-list" class="outings-list"></div>
+  </dialog>
   <dialog id="map-key" aria-labelledby="key-title">
     <div class="key-header">
       <div><h2 id="key-title">Map key</h2><p id="key-style"></p></div>
@@ -102,7 +134,7 @@
     <header class="stamp-header">
       <div>
         <h2 id="achievement-title">Achievements</h2>
-        <p>Log an outing for Explorer. Visit half the listed spots for Silver and all of them for Gold. For shops and restaurants, a visit outside counts.</p>
+        <p>See every stamp in this city, or view your earned stamps and dates.</p>
       </div>
       <form method="dialog"><button class="stamp-close" type="submit" aria-label="Close profile">×</button></form>
     </header>

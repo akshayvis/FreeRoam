@@ -2,7 +2,7 @@ import {readLegacyTerritoryVisits} from './territories.js?v=explored-areas';
 
 const visitPrefix = 'freeroam-stamp-visit-v1/';
 const oldAwardKey = 'map-modes-earned-stamps-v1';
-export const tierColors = {Explorer: '#238260', Silver: '#6686b0', Gold: '#c78a20'};
+export const tierColors = {Explorer: '#238260', Silver: '#7d8183', Gold: '#c78a20'};
 const tiers = Object.keys(tierColors);
 const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeZone: 'UTC'});
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -102,7 +102,14 @@ function tierDates(dates) {
     const date = dates[tier];
     item.dataset.tier = tier.toLowerCase();
     item.dataset.earned = String(Boolean(date));
-    item.append(el('strong', '', tier));
+    const label = el('strong', 'tier-label');
+    if (tier !== 'Explorer') {
+      const medal = el('span', 'tier-medal');
+      medal.setAttribute('aria-hidden', 'true');
+      label.append(medal);
+    }
+    label.append(tier);
+    item.append(label);
     if (date) {
       const time = el('time', '', dateFormat.format(new Date(`${date}T00:00:00Z`)));
       time.dateTime = date;
@@ -115,7 +122,7 @@ function tierDates(dates) {
   return list;
 }
 
-function stampMap(stamp, progress) {
+export function stampMap(stamp, progress) {
   const canvas = el('canvas', 'stamp-map');
   canvas.width = 288;
   canvas.height = 152;
@@ -152,7 +159,6 @@ function stampMap(stamp, progress) {
 export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
   const dialog = document.getElementById('achievements');
   const open = document.getElementById('open-achievements');
-  const outing = document.getElementById('open-outing');
   const tabs = document.getElementById('stamp-views');
   const cityTab = document.getElementById('city-stamps');
   const earnedTab = document.getElementById('earned-stamps');
@@ -201,9 +207,9 @@ export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
     const message = upgrades.length
       ? `${stamp.name} · ${upgrades.join(' and ')} earned`
       : `${spot?.name ?? stamp.name} visit logged`;
-    render();
-    onProgressChange();
     feedback.textContent = saved ? message : `${message} · Saved for this tab`;
+    render();
+    onProgressChange({stamp, message: feedback.textContent});
     return feedback.textContent;
   }
 
@@ -219,10 +225,13 @@ export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
 
   function stampCard(stamp, cityId) {
     const progress = progressFor(stamp);
+    const locked = !progress.dates.Explorer;
     const reached = progress.visited.length;
     const card = el('article', 'stamp-card');
+    card.dataset.locked = String(locked);
     const heading = el('h3', '', stamp.name);
-    const kind = el('p', 'stamp-kind', view === 'earned' ? catalog[cityId].name : `${stamp.kind} stamp`);
+    const stampKind = `${stamp.kind} stamp${locked ? ' · Locked' : ''}`;
+    const kind = el('p', 'stamp-kind', view === 'earned' ? catalog[cityId].name : stampKind);
     const total = stamp.spots.length;
     const checkpoint = reached >= progress.silverTarget ? 'All spots for Gold' : `${progress.silverTarget} for Silver`;
     const label = el('p', 'stamp-state', reached === total
@@ -264,7 +273,7 @@ export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
     const find = button('Find on map', () => locate(find, cityId, stamp));
     find.setAttribute('aria-label', `Find ${stamp.name} on map`);
     actions.append(find);
-    if (!progress.dates.Explorer) {
+    if (locked) {
       const log = button('Log area outing', () => {
         expanded.add(stamp.id);
         logVisit(stamp);
@@ -309,16 +318,18 @@ export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
 
   function load() {
     if (request || catalog) return;
-    failed = false;
-    render();
     request = loadCatalog().then(data => {
       catalog = data;
-      render();
-      onProgressChange();
     }).catch(() => {
       failed = true;
+    }).finally(() => {
+      request = undefined;
       render();
-    }).finally(() => { request = undefined; });
+      onProgressChange();
+    });
+    failed = false;
+    render();
+    onProgressChange();
   }
 
   function show() {
@@ -330,7 +341,6 @@ export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
   }
 
   open.addEventListener('click', show);
-  outing.addEventListener('click', show);
   cityTab.addEventListener('click', () => { view = 'city'; render(); });
   earnedTab.addEventListener('click', () => { view = 'earned'; render(); });
   window.addEventListener('storage', event => {
@@ -360,6 +370,11 @@ export function mountAchievements({loadCatalog, viewOnMap, onProgressChange}) {
         return tier ? [{stamp, tier}] : [];
       });
     },
+    progressFor,
+    catalogState() {
+      return {stamps: catalog?.[region]?.stamps ?? [], failed};
+    },
+    retry: load,
     logVisit,
     visited(stamp, spot) {
       return Boolean(spotVisitDate(stamp, spot, checkIns));
